@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import ValidationError
 
+from app.api.deps import check_settings
 from app.schemas.planner import PredictionRow, Risk, Settings
 from app.schemas.prediction import DriverPrediction
 from app.services import scoring
-from app.services.prediction import PREDICTION_CACHE
+from app.services import prediction_store as store
 
 router = APIRouter(prefix="/predictions", tags=["predictions"])
 
@@ -15,8 +17,13 @@ def settings_from_query(
     track: float = 0,
     dnf: float = 0,
 ) -> Settings:
-    return Settings(rounds=[r.strip() for r in rounds.split(",") if r.strip()],
-                    risk=risk, form=form, track=track, dnf=dnf)
+    try:
+        s = Settings(rounds=[r.strip() for r in rounds.split(",") if r.strip()],
+                     risk=risk, form=form, track=track, dnf=dnf)
+    except ValidationError as e:
+        msg = "; ".join(f"{'.'.join(map(str, err['loc']))}: {err['msg']}" for err in e.errors())
+        raise HTTPException(status_code=422, detail=msg)
+    return check_settings(s)
 
 
 @router.get("", response_model=list[PredictionRow])
@@ -35,7 +42,7 @@ def predictions_by_round(s: Settings = Depends(settings_from_query)):
 
 @router.get("/{season}/{round_num}", response_model=list[DriverPrediction])
 def get_all_drivers_for_round(season: str, round_num: str):
-    round_data = PREDICTION_CACHE.get(season, {}).get(round_num)
+    round_data = store.driver_cache().get(season, {}).get(round_num)
     if round_data is None:
         raise HTTPException(status_code=404, detail="Predictions not found for this race.")
     return list(round_data.values())
@@ -43,7 +50,7 @@ def get_all_drivers_for_round(season: str, round_num: str):
 
 @router.get("/{season}/{round_num}/{driver_slug}", response_model=DriverPrediction)
 def get_single_driver(season: str, round_num: str, driver_slug: str):
-    round_data = PREDICTION_CACHE.get(season, {}).get(round_num)
+    round_data = store.driver_cache().get(season, {}).get(round_num)
     if round_data is None:
         raise HTTPException(status_code=404, detail="Predictions not found for this race.")
     if driver_slug not in round_data:

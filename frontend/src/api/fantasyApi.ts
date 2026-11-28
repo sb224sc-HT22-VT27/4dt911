@@ -1,6 +1,7 @@
 // src/api/fantasyApi.ts
 import { ENDPOINTS } from './endpoints';
 import type {
+    BackendStatus,
     CardItem,
     Constructor,
     Driver,
@@ -22,7 +23,12 @@ async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
     } catch {
         throw new Error(`Could not reach ${new URL(url).origin}. Is the server running?`);
     }
-    if (!res.ok) throw new Error(`${new URL(url).pathname} failed (${res.status})`);
+    if (!res.ok) {
+        // Show the backend's own message when it sends one, e.g. {"detail": "Predictions are still loading"}
+        const body = await res.json().catch(() => null);
+        const detail = typeof body?.detail === 'string' ? body.detail : body?.error;
+        throw new Error(`${new URL(url).pathname} failed (${res.status})${detail ? `: ${detail}` : ''}`);
+    }
     return res.json();
 }
 
@@ -34,6 +40,7 @@ const paramsBody = (rounds: string[], params: Params) => ({ rounds, ...params })
 export const fetchDrivers = () => getJson<Driver[]>(ENDPOINTS.drivers);
 export const fetchConstructors = () => getJson<Constructor[]>(ENDPOINTS.constructors);
 export const fetchUpcomingRaces = () => getJson<Race[]>(ENDPOINTS.upcomingRaces);
+export const fetchStatus = () => getJson<BackendStatus>(ENDPOINTS.status);
 
 const settingsQuery = (rounds: string[], params: Params) =>
     new URLSearchParams({

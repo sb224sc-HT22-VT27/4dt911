@@ -1,6 +1,7 @@
 // src/components/SidePanels/TeammatesView.tsx
 import React, { useState } from 'react';
-import { COLOR_A, COLOR_B, CompareRow } from './CompareRow';
+import { CompareRow } from './CompareRow';
+import { cssVar } from '../../theme/palettes';
 import type { CardItem, DriverInfo, TeammateStats } from '../../types/f1';
 
 interface TeammatesViewProps {
@@ -27,12 +28,18 @@ export const TeammatesView: React.FC<TeammatesViewProps> = ({ teammates, driverI
         <div className="h2h-row">
             <span className="h2h-label">{label}</span>
             <div className="h2h-score">
-                <strong className={winsA >= winsB ? 'lead' : ''}>{winsA}</strong>
+                <strong className={winsA >= winsB ? 'lead' : ''}>
+                    <i className="ab-tag">A</i>
+                    {winsA}
+                </strong>
                 <div className="h2h-bar">
-                    <span style={{ flex: winsA || 0.001, backgroundColor: COLOR_A }} />
-                    <span style={{ flex: winsB || 0.001, backgroundColor: COLOR_B }} />
+                    <span style={{ flex: winsA || 0.001, backgroundColor: cssVar('compare-a') }} />
+                    <span style={{ flex: winsB || 0.001, backgroundColor: cssVar('compare-b') }} />
                 </div>
-                <strong className={winsB >= winsA ? 'lead' : ''}>{winsB}</strong>
+                <strong className={winsB >= winsA ? 'lead' : ''}>
+                    {winsB}
+                    <i className="ab-tag">B</i>
+                </strong>
             </div>
         </div>
     );
@@ -50,12 +57,14 @@ export const TeammatesView: React.FC<TeammatesViewProps> = ({ teammates, driverI
 
                 <div className="h2h-names">
                     <span>
-                        <i className="name-dot" style={{ backgroundColor: COLOR_A }} />
+                        <i className="name-dot" style={{ backgroundColor: cssVar('compare-a') }} />
+                        <i className="ab-tag">A</i>
                         {nameA}
                     </span>
                     <span className="compare-vs">{pair.races} races together</span>
                     <span>
-                        <i className="name-dot" style={{ backgroundColor: COLOR_B }} />
+                        <i className="name-dot" style={{ backgroundColor: cssVar('compare-b') }} />
+                        <i className="ab-tag">B</i>
                         {nameB}
                     </span>
                 </div>

@@ -7,6 +7,38 @@
 }
 
 :root {
+  --c-accent: #2dd4bf;
+  --c-danger: #f43f5e;
+  --c-compare-a: #e879f9;
+  --c-compare-b: #d95926;
+  --c-team: #3987e5;
+  --c-others: #56677a;
+  --c-value: #4ade80;
+  --c-positive: #4ade80;
+  --c-negative: #f87171;
+  --c-negative-soft: #fb7185;
+  --c-podium: #4ade80;
+  --c-points: #2dd4bf;
+  --c-dnf: #f43f5e;
+  --c-drs: #a855f7;
+  --c-drs-soft: #c4b5fd;
+  --c-risk-floor: #256abf;
+  --c-risk-middle: #3987e5;
+  --c-risk-ceiling: #86b6ef;
+  --c-grid-average: #8b98a9;
+  --c-dist: #3987e5;
+  --c-dist-ghost: #8a97a8;
+  --c-replace: #3987e5;
+  --c-planner-0: #0d366b;
+  --c-planner-1: #104281;
+  --c-planner-2: #184f95;
+  --c-planner-3: #1c5cab;
+  --c-planner-4: #256abf;
+  --c-planner-5: #2a78d6;
+  --c-planner-6: #3987e5;
+  --c-planner-7: #5598e7;
+  --c-planner-8: #6da7ec;
+  --c-planner-9: #86b6ef;
   --bg: #0a0e13;
   --panel: #111821;
   --panel-2: #0c1218;
@@ -16,15 +48,15 @@
   --text: #e8eef4;
   --muted: #8494a5;
   --dim: #56677a;
-  --accent: #2dd4bf;
-  --danger: #f43f5e;
+  --accent: var(--c-accent);
+  --danger: var(--c-danger);
   /* Floor -> ceiling is an ordered scale, so one hue from dark to light */
-  --floor: #256abf;
-  --expected: #3987e5;
-  --ceiling: #86b6ef;
+  --floor: var(--c-risk-floor);
+  --expected: var(--c-risk-middle);
+  --ceiling: var(--c-risk-ceiling);
   /* Two compared series (validated for colour-blind separation) */
-  --series-a: #3987e5;
-  --series-b: #d95926;
+  --series-a: var(--c-compare-a);
+  --series-b: var(--c-compare-b);
 }
 
 html,

@@ -112,12 +112,12 @@
 
 .bubble-tick {
     fill: var(--muted);
-    font-size: 13px;
+    font-size: 0.8rem;
 }
 
 .bubble-axis-title {
     fill: var(--text);
-    font-size: 13px;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -132,7 +132,7 @@
 
 .bubble-guide text {
     fill: var(--muted);
-    font-size: 11px;
+    font-size: 0.7rem;
 }
 
 .bubble {
@@ -167,50 +167,35 @@
 }
 
 .bubble.link-sel circle.link-ring {
-    stroke: #3987e5;
+    stroke: var(--c-compare-a);
     stroke-opacity: 1;
     stroke-width: 3;
 }
 
 .bubble.link-cmp circle.link-ring {
-    stroke: #d95926;
+    stroke: var(--c-compare-b);
     stroke-opacity: 1;
     stroke-width: 3;
+    stroke-dasharray: 5 3;
 }
 
 .bubble-labels text.link-sel {
-    fill: #3987e5;
+    fill: var(--c-compare-a);
 }
 
 .bubble-labels text.link-cmp {
-    fill: #d95926;
+    fill: var(--c-compare-b);
 }
 
 .bubble-labels text {
     fill: var(--text);
-    font-size: 13px;
+    font-size: 0.8rem;
     font-weight: 800;
     pointer-events: none;
     paint-order: stroke;
     stroke: var(--panel);
     stroke-width: 3px;
     stroke-linejoin: round;
-}
-
-.bubble circle.value-ring {
-    fill: none;
-    stroke: #4ade80;
-    stroke-width: 2.5;
-    pointer-events: none;
-}
-
-.legend-ring {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    vertical-align: -1px;
-    border: 2px solid #4ade80;
 }
 
 .legend-dot {
@@ -220,12 +205,12 @@
     border-radius: 50%;
     vertical-align: -1px;
     margin-left: 6px;
-    background: #56677a;
+    background: var(--c-others);
 }
 
 .legend-dot.team {
     margin-left: 0;
-    background: #3987e5;
+    background: var(--c-team);
 }
 
 .legend-stripes {
@@ -267,11 +252,11 @@
 }
 
 .planner-table th.planner-player {
-    width: 190px;
+    width: 12rem;
 }
 
 .planner-table.compact th.planner-player {
-    width: 150px;
+    width: 9.5rem;
 }
 
 .planner-table.compact .planner-price {
@@ -343,21 +328,21 @@
 }
 
 .planner-table tbody tr.link-sel td.planner-player {
-    box-shadow: inset 3px 0 0 #3987e5;
+    box-shadow: inset 3px 0 0 var(--c-compare-a);
 }
 
 .planner-table tbody tr.link-cmp td.planner-player {
-    box-shadow: inset 3px 0 0 #d95926;
+    box-shadow: inset 3px 0 0 var(--c-compare-b);
 }
 
 .planner-table tbody tr.link-sel td.planner-player,
 .planner-table tbody tr.link-sel td.planner-total {
-    background: rgba(57, 135, 229, 0.18);
+    background: color-mix(in srgb, var(--c-compare-a) 18%, transparent);
 }
 
 .planner-table tbody tr.link-cmp td.planner-player,
 .planner-table tbody tr.link-cmp td.planner-total {
-    background: rgba(217, 89, 38, 0.18);
+    background: color-mix(in srgb, var(--c-compare-b) 18%, transparent);
 }
 
 .planner-table td.planner-player {
@@ -498,4 +483,15 @@ tr.in-team .planner-name {
 
 .planner-table tbody tr.faded td.planner-player {
     cursor: not-allowed;
+}
+
+.value-star {
+    fill: var(--c-value);
+    color: var(--c-value);
+    font-size: 0.8rem;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
 }

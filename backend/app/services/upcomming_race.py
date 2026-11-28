@@ -1,21 +1,21 @@
+import logging
+
 import pandas as pd
-import datetime
 
 from app.schemas.race import Race
 from app.services.freeze import read_kaggle, season, freeze_date
 from app.services.track_types import track_type
 
+log = logging.getLogger(__name__)
+
 def load_uppcoming_races_from_csv(file_path: str) -> list[Race]:
     # Load the CSV file inot a DataFrame
     df = pd.read_csv(file_path)
-    print(f"Loaded {len(df)} rows from {file_path}")
+    log.info("Loaded %d rows from %s", len(df), file_path)
 
     # Filter for upcoming races
     df['date'] = pd.to_datetime(df['date'])
-    today = pd.to_datetime("2026-10-11")
-    df = df[df['date'] > today].copy()
-    print("Today's date:", today)
-    print(df[['date', 'name']])
+    df = df[df['date'] > freeze_date()].copy()  # same cut-off as upcoming_races_view()
 
     races = []
     for _, row in df.iterrows():
@@ -41,7 +41,7 @@ def load_uppcoming_races_from_csv(file_path: str) -> list[Race]:
         )
         races.append(race)
 
-    print(f"Filtered {len(races)} upcoming races from {file_path}")
+    log.info("Filtered %d upcoming races from %s", len(races), file_path)
 
     return races
 
@@ -65,14 +65,3 @@ def upcoming_races_view() -> list[dict]:
         }
         for _, r in df.iterrows()
     ]
-
-
-
-
-if __name__ == "__main__":
-    file_path = "../data/kaggle-base-data/races.csv"
-    races = load_uppcoming_races_from_csv(file_path)
-    for race in races:
-        print(race)
-
-    

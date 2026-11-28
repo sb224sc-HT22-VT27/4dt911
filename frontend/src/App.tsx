@@ -13,6 +13,7 @@ import { RulesModal } from './components/Info/RulesModal';
 import { PredictorModal } from './components/Info/PredictorModal';
 import { ComparisonPanel } from './components/SidePanels/ComparisonPanel';
 import { SettingsPanel } from './components/SidePanels/SettingsPanel';
+import { ColorModeSelect } from './components/Header/ColorModeSelect';
 import { RaceSelect } from './components/Header/RaceSelect';
 import { PickerModal } from './components/TeamPanel/PickerModal';
 import {
@@ -20,6 +21,7 @@ import {
   fetchConstructors,
   fetchDrivers,
   fetchPredictions,
+  fetchStatus,
   fetchPredictionsByRound,
   fetchStats,
   fetchTeammates,
@@ -31,6 +33,7 @@ import {
 import {
   DEFAULT_PARAMS,
   RISK_LABELS,
+  type BackendStatus,
   type CardItem,
   type Constructor,
   type Driver,
@@ -67,10 +70,16 @@ const guideSeen = () => {
 
 // Saved teams live in the browser for now
 const SLOTS_KEY = 'f1-saved-teams';
+const idList = (v: unknown, n: number) =>
+  Array.isArray(v) && v.length === n && v.every((x) => x === null || typeof x === 'string');
+const isSavedTeam = (v: unknown): v is SavedTeam => {
+  const t = v as SavedTeam;
+  return !!t && idList(t.drivers, 5) && idList(t.constructors, 2) && (t.drs === null || typeof t.drs === 'string');
+};
 const loadSlots = (): (SavedTeam | null)[] => {
   try {
     const saved = JSON.parse(localStorage.getItem(SLOTS_KEY) ?? 'null');
-    if (Array.isArray(saved) && saved.length === 3) return saved;
+    if (Array.isArray(saved) && saved.length === 3) return saved.map((s) => (isSavedTeam(s) ? s : null));
   } catch {
     // storage unavailable or corrupt, start empty
   }
@@ -90,6 +99,7 @@ function App() {
   const [plannerData, setPlannerData] = useState<RoundPoints[]>([]);
   const [plannerCount, setPlannerCount] = useState(5);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<BackendStatus | null>(null);
 
   const [driverIds, setDriverIds] = useState<(string | null)[]>(EMPTY_DRIVERS);
   const [constructorIds, setConstructorIds] = useState<(string | null)[]>(EMPTY_CONSTRUCTORS);
@@ -129,6 +139,31 @@ function App() {
   }, [races, round, horizon]);
   const fail = (err: unknown) => setError(err instanceof Error ? err.message : 'Unknown error');
 
+  // Ask the backend whether predictions are ready; keep asking while it is still loading or refreshing
+  useEffect(() => {
+    let active = true;
+    let timer: number | undefined;
+    const poll = () =>
+      fetchStatus()
+        .then((s) => {
+          if (!active) return;
+          setStatus(s);
+          const done = s.predictions === 'ready' || s.predictions === 'failed' || (s.predictions === 'cached' && s.error);
+          if (!done) timer = window.setTimeout(poll, 3000);
+        })
+        .catch(() => {
+          if (active) timer = window.setTimeout(poll, 5000);
+        });
+    poll();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+  // Changes whenever the backend swaps in new predictions, so everything below refetches
+  const dataVersion =
+    status && (status.predictions === 'ready' || status.predictions === 'cached') ? status.updatedAt ?? 'ready' : null;
+
   useEffect(() => {
     Promise.all([fetchDrivers(), fetchConstructors(), fetchUpcomingRaces(), fetchTeammates()])
       .then(([d, c, r, t]) => {
@@ -152,7 +187,7 @@ function App() {
   }, [round]);
 
   useEffect(() => {
-    if (!rounds.length) return;
+    if (!rounds.length || !dataVersion) return;
     let active = true;
     fetchPredictions(rounds, params)
       .then((p) => active && setPredictions(p))
@@ -160,7 +195,7 @@ function App() {
     return () => {
       active = false;
     };
-  }, [rounds, params]);
+  }, [rounds, params, dataVersion]);
 
   // The race planner looks 1-10 races ahead from the selected race
   const plannerStart = races.findIndex((r) => r.round === round);
@@ -171,7 +206,7 @@ function App() {
   );
 
   useEffect(() => {
-    if (!plannerRaces.length) return;
+    if (!plannerRaces.length || !dataVersion) return;
     let active = true;
     fetchPredictionsByRound(
       plannerRaces.map((r) => r.round),
@@ -182,7 +217,7 @@ function App() {
     return () => {
       active = false;
     };
-  }, [plannerRaces, params]);
+  }, [plannerRaces, params, dataVersion]);
 
   const allDrivers = useMemo(
     () => toCards(rosterDrivers, 'driver', predictions ?? [], driverStats),
@@ -292,7 +327,7 @@ function App() {
   }, [replace]);
 
   useEffect(() => {
-    if (!rounds.length) return;
+    if (!rounds.length || !dataVersion) return;
     let active = true;
     evaluateTeam(ids(driverIds), ids(constructorIds), drsId, rounds, params)
       .then((e) => active && setEvaluation(e))
@@ -300,21 +335,21 @@ function App() {
     return () => {
       active = false;
     };
-  }, [driverIds, constructorIds, drsId, rounds, params]);
+  }, [driverIds, constructorIds, drsId, rounds, params, dataVersion]);
 
   // Points for the saved teams with the current settings
   useEffect(() => {
-    if (!rounds.length) return;
+    if (!rounds.length || !dataVersion) return;
     let active = true;
     Promise.all(
-      slots.map((s) => (s ? evaluateTeam(ids(s.drivers), ids(s.constructors), s.drs, rounds, params) : null))
-    )
-      .then((e) => active && setSlotEvaluations(e))
-      .catch(fail);
+      slots.map((s) =>
+        s ? evaluateTeam(ids(s.drivers), ids(s.constructors), s.drs, rounds, params).catch(() => null) : null
+      )
+    ).then((e) => active && setSlotEvaluations(e));
     return () => {
       active = false;
     };
-  }, [slots, rounds, params]);
+  }, [slots, rounds, params, dataVersion]);
 
   const currentTeamKey = JSON.stringify([driverIds, constructorIds, drsId]);
   const activeSlot = slots.findIndex((s) => s && JSON.stringify([s.drivers, s.constructors, s.drs]) === currentTeamKey);
@@ -332,9 +367,12 @@ function App() {
   const loadSlot = (slot: number) => {
     const saved = slots[slot];
     if (!saved) return;
-    setDriverIds(saved.drivers);
-    setConstructorIds(saved.constructors);
-    setDrsId(saved.drs);
+    // Players that are no longer selectable leave an empty slot
+    const known = new Set([...allDrivers, ...allConstructors].map((i) => i.id));
+    const keep = (id: string | null) => (id && known.has(id) ? id : null);
+    setDriverIds(saved.drivers.map(keep));
+    setConstructorIds(saved.constructors.map(keep));
+    setDrsId(keep(saved.drs));
   };
 
   const deleteSlot = (slot: number) => {
@@ -447,8 +485,20 @@ function App() {
               Retry
             </button>
           </>
+        ) : status?.predictions === 'failed' ? (
+          <>
+            <p className="status-error">Predictions are unavailable</p>
+            <p className="status-hint">{status.error ?? 'The backend could not load the ML models.'}</p>
+            <button type="button" className="status-retry" onClick={() => window.location.reload()}>
+              Retry
+            </button>
+          </>
         ) : (
-          <p className="status-loading">Loading F1 Fantasy data…</p>
+          <p className="status-loading">
+            {status?.predictions === 'loading'
+              ? 'The backend is loading the predictions, this can take a minute…'
+              : 'Loading F1 Fantasy data…'}
+          </p>
         )}
       </div>
     );
@@ -463,12 +513,25 @@ function App() {
         </div>
         <RaceSelect races={races} selectedRound={round} rounds={rounds} onSelect={(r) => { endReplace(); setRound(r); }} />
         <div className="header-actions">
+          {status?.predictions === 'cached' && (
+            <span
+              className="data-chip"
+              title={
+                status.error
+                  ? `Could not refresh from MLflow (${status.error}). Showing the last saved predictions.`
+                  : 'Showing saved predictions while fresh ones load.'
+              }
+            >
+              {status.error ? 'Saved predictions' : 'Refreshing…'}
+            </span>
+          )}
           <button type="button" className="header-link" onClick={() => setInfoOpen('rules')}>
             F1 Fantasy rules
           </button>
           <button type="button" className="header-link" onClick={() => setInfoOpen('predictor')}>
             How predictions work
           </button>
+          <ColorModeSelect />
           <button type="button" className="guide-btn" onClick={() => setGuideOpen(true)}>
             <span>?</span> Guide
           </button>

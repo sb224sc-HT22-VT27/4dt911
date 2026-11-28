@@ -5,6 +5,7 @@ import { RATING_LABELS, type Ratings } from '../../types/f1';
 interface HexSeries {
     label: string;
     color: string;
+    dashed?: boolean;
     values: Ratings;
 }
 
@@ -48,16 +49,16 @@ export const HexChart: React.FC<HexChartProps> = ({ series }) => (
                 <g key={s.label}>
                     <polygon
                         points={polygon(AXES.map((a) => s.values[a]))}
-                        fill={s.color}
+                        style={{ fill: s.color, stroke: s.color }}
                         fillOpacity={0.18}
-                        stroke={s.color}
                         strokeWidth={2}
+                        strokeDasharray={s.dashed ? '5 3' : undefined}
                         strokeLinejoin="round"
                     />
                     {AXES.map((a, i) => {
                         const [x, y] = point(i, s.values[a]);
                         return (
-                            <circle key={a} cx={x} cy={y} r={3} fill={s.color}>
+                            <circle key={a} cx={x} cy={y} r={3} style={{ fill: s.color }}>
                                 <title>{`${s.label} · ${RATING_LABELS[a]}: ${s.values[a]}`}</title>
                             </circle>
                         );

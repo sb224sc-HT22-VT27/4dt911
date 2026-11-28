@@ -1,6 +1,7 @@
 // src/components/AnalyticsPanel/ValueBubbleChart.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
+import { cssVar } from '../../theme/palettes';
 import { linkClass, pointsFor, RISK_LABELS, type CardItem, type PlayerLink, type Risk } from '../../types/f1';
 
 type Filter = 'driver' | 'constructor' | 'all';
@@ -8,8 +9,8 @@ type Mode = 'predicted' | 'season';
 
 // Two colours only: your players vs the rest. Team colours can't be told apart in a scatter
 // (Ferrari and Haas red are almost identical), names come from the labels and tooltips instead.
-const TEAM_FILL = '#3987e5';
-const OTHER_FILL = '#56677a';
+const TEAM_FILL = cssVar('team');
+const OTHER_FILL = cssVar('others');
 const CHAR_W = 8;
 
 interface ValueBubbleChartProps {
@@ -27,7 +28,7 @@ const FILTERS: { id: Filter; label: string }[] = [
     { id: 'constructor', label: 'Constructors' },
     { id: 'all', label: 'All' },
 ];
-const MARGIN = { top: 12, right: 24, bottom: 48, left: 60 };
+const BASE_MARGIN = { top: 12, right: 24, bottom: 48, left: 60 };
 
 export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
     allDrivers,
@@ -65,6 +66,13 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
 
     const width = Math.max(size.width, 200);
     const height = Math.max(size.height, 120);
+    const k = Math.min(1.5, Math.max(1, width / 900));
+    const MARGIN = {
+        top: BASE_MARGIN.top * k,
+        right: BASE_MARGIN.right * k,
+        bottom: BASE_MARGIN.bottom * k,
+        left: BASE_MARGIN.left * k,
+    };
     const innerW = width - MARGIN.left - MARGIN.right;
     const innerH = height - MARGIN.top - MARGIN.bottom;
 
@@ -84,7 +92,7 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
     const r = d3
         .scaleSqrt()
         .domain([0, d3.max(everyone, (i) => i.ownership) ?? 50])
-        .range([4, 18]);
+        .range([4 * k, 18 * k]);
 
     // Guide lines for half, equal and double the median points per €M
     const median = Math.max(d3.median(everyone, ppmOf) ?? 1, 0.01);
@@ -164,7 +172,7 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
                     title="Click = select · ⌘/Ctrl-click = compare · double-click = add · bubble size = ownership"
                 >
                     <span className="legend-dot team" /> your team <span className="legend-dot" /> others{' '}
-                    <span className="legend-stripes" /> constructor <span className="legend-ring" /> top 5 points per €M
+                    <span className="legend-stripes" /> constructor <span className="value-star">★</span> top 5 points per €M
                 </span>
             </div>
 
@@ -183,8 +191,8 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
                                 height="6"
                                 patternTransform="rotate(45)"
                             >
-                                <rect width="6" height="6" fill={color} fillOpacity="0.3" />
-                                <line x1="0" y1="0" x2="0" y2="6" stroke={color} strokeWidth="3.5" />
+                                <rect width="6" height="6" style={{ fill: color }} fillOpacity="0.3" />
+                                <line x1="0" y1="0" x2="0" y2="6" style={{ stroke: color }} strokeWidth="3.5" />
                             </pattern>
                         ))}
                     </defs>
@@ -249,18 +257,22 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
                                             cx={cx}
                                             cy={cy}
                                             r={r(item.ownership)}
-                                            fill={fill}
+                                            style={{ fill }}
                                         />
                                         {ringed && (
                                             <circle cx={cx} cy={cy} r={r(item.ownership) + 7} className="link-ring" />
                                         )}
                                         {topValue.has(item.id) && (
-                                            <circle
-                                                cx={cx}
-                                                cy={cy}
-                                                r={r(item.ownership) + 4}
-                                                className="value-ring"
-                                            />
+                                            <text
+                                                x={cx}
+                                                y={cy}
+                                                textAnchor="middle"
+                                                dominantBaseline="central"
+                                                className="value-star"
+                                                style={{ fontSize: Math.max(11, r(item.ownership) * 1.3) }}
+                                            >
+                                                ★
+                                            </text>
                                         )}
                                     </g>
                                 );
@@ -280,6 +292,7 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
                                             className={`${linkClass(link, item.id)} ${link.fade(item.id) ? 'faded' : ''}`}
                                         >
                                             {item.code}
+                                            {item.id === link.selectedId ? ' A' : item.id === link.compareId ? ' B' : ''}
                                         </text>
                                     );
                                 })}

@@ -23,6 +23,12 @@ interface TeamPanelProps {
     onRemove: (id: string) => void;
 }
 
+// Compact display names for narrow rows; the full name stays in the tooltip
+const shortName = (item: CardItem) => {
+    if (item.kind === 'constructor') return item.name.replace(/ (Racing|F1 Team)$/, '');
+    return item.name.split(' ').slice(-1)[0]; // surname
+};
+
 export const TeamPanel: React.FC<TeamPanelProps> = ({
     budgetRow,
     drivers,
@@ -51,7 +57,7 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
                 <button
                     key={`${kind}-slot-${slot}`}
                     type="button"
-                    className="team-row team-row-empty"
+                    className={`team-row team-row-empty ${kind === 'constructor' ? 'team-row-constructor' : ''}`}
                     onClick={() => setPicker({ kind, slot })}
                 >
                     + Add {kind}
@@ -62,14 +68,21 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
         return (
             <div
                 key={item.id}
-                className={`team-row ${linkClass(link, item.id)} ${isDrs ? 'is-drs' : ''} ${item.id === replacingOutId ? 'is-replacing' : ''}`}
+                className={`team-row ${kind === 'constructor' ? 'team-row-constructor' : ''} ${linkClass(link, item.id)} ${isDrs ? 'is-drs' : ''} ${item.id === replacingOutId ? 'is-replacing' : ''}`}
                 onClick={(e) => link.onPick(item.id, e)}
                 onMouseEnter={() => link.onHover(item.id)}
                 onMouseLeave={() => link.onHover(null)}
             >
                 <TeamBadge item={item} />
                 <span className="team-row-name" title={item.id === replacingOutId && candidate ? `${item.name} → ${candidate.name}` : item.name}>
-                    {item.id === replacingOutId && candidate ? `${item.name} → ${candidate.name}` : item.name}
+                    {item.id === replacingOutId && candidate ? (
+                        `${shortName(item)} → ${shortName(candidate)}`
+                    ) : (
+                        <>
+                            <span className="name-full">{item.name}</span>
+                            <span className="name-short">{shortName(item)}</span>
+                        </>
+                    )}
                 </span>
                 <span className="team-row-price">
                     €{item.id === replacingOutId && candidate ? candidate.price : item.price}M
@@ -124,8 +137,9 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
             <h3 className="side-title">My Team</h3>
             {budgetRow}
             <div className="team-rows">
+                <span className="team-group-label">Drivers</span>
                 {drivers.map((d, i) => renderRow(d, 'driver', i))}
-                <div className="team-rows-gap" />
+                <span className="team-group-label">Constructors</span>
                 {constructors.map((c, i) => renderRow(c, 'constructor', i))}
             </div>
 

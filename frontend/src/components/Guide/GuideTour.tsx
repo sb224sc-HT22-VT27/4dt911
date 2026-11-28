@@ -13,7 +13,7 @@ interface Step {
 const STEPS: Step[] = [
     {
         title: 'Welcome to OptiGrid',
-        text: 'OptiGrid helps you build the best F1 Fantasy team using predictions for the coming races. This short tour shows every tool. You can use the page while the tour is open.',
+        text: 'OptiGrid helps you build the best F1 Fantasy team using predictions for the coming races. This short tour shows every tool. You can use the page while the tour is open. Colour-blind modes are in the Colours menu in the header.',
     },
     {
         target: '.race-select',
@@ -56,7 +56,7 @@ const STEPS: Step[] = [
     {
         target: '.panel-helper',
         title: 'Value finder',
-        text: 'Every player by price and points. Up and to the left is good value, green rings mark the top 5 by points per €M, the dashed lines mark points per €1M. Blue bubbles are your players, striped ones are constructors and bigger bubbles are more owned. Switch between predicted points and points scored so far this season.',
+        text: 'Every player by price and points. Up and to the left is good value, a ★ inside a bubble marks the top 5 by points per €M, the dashed lines mark points per €1M. Your players have their own colour (blue by default), striped ones are constructors and bigger bubbles are more owned. Switch between predicted points and points scored so far this season.',
         tryIt: 'Click a bubble to select a player everywhere, Ctrl/⌘-click to compare, double-click to add.',
         click: '.analytics-tabs button:first-child',
     },
@@ -137,7 +137,7 @@ export const GuideTour: React.FC<GuideTourProps> = ({ onClose }) => {
         if (!rect) return { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' };
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const clampTop = (top: number) => Math.max(12, Math.min(top, vh - 260));
+        const clampTop = (top: number) => Math.max(12, Math.min(top, vh - 290));
         const clampLeft = (left: number) => Math.max(12, Math.min(left, vw - CARD_WIDTH - 12));
         if (rect.right + GAP + CARD_WIDTH < vw) return { left: rect.right + GAP, top: clampTop(rect.top) };
         if (rect.left - GAP - CARD_WIDTH > 0) return { left: rect.left - GAP - CARD_WIDTH, top: clampTop(rect.top) };

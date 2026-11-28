@@ -29,7 +29,7 @@ export const SavedSlots: React.FC<SavedSlotsProps> = ({ slots, evaluations, acti
                 >
                     {slots.map((s, i) => (
                         <option key={i} value={i}>
-                            Team {i + 1} · {s && evaluations[i] ? `${evaluations[i]![risk]} pts` : 'Empty'}
+                            Team {i + 1} · {!s ? 'Empty' : evaluations[i] ? `${evaluations[i]![risk]} pts` : 'Saved'}
                         </option>
                     ))}
                 </select>

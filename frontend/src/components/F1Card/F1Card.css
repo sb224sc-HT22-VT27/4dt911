@@ -248,18 +248,18 @@
 }
 
 .finish-box.podium {
-    background: rgba(74, 222, 128, 0.2);
-    color: #4ade80;
+    background: color-mix(in srgb, var(--c-podium) 20%, transparent);
+    color: var(--c-podium);
 }
 
 .finish-box.points {
-    background: rgba(45, 212, 191, 0.14);
-    color: var(--accent);
+    background: color-mix(in srgb, var(--c-points) 14%, transparent);
+    color: var(--c-points);
 }
 
 .finish-box.dnf {
-    background: rgba(244, 63, 94, 0.18);
-    color: var(--danger);
+    background: color-mix(in srgb, var(--c-dnf) 18%, transparent);
+    color: var(--c-dnf);
 }
 
 .finish-race {

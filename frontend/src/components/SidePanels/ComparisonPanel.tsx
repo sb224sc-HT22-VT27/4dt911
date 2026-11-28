@@ -1,6 +1,7 @@
 // src/components/SidePanels/ComparisonPanel.tsx
 import React, { useState } from 'react';
-import { COLOR_A, COLOR_B, CompareRow } from './CompareRow';
+import { CompareRow } from './CompareRow';
+import { cssVar } from '../../theme/palettes';
 import { TeammatesView } from './TeammatesView';
 import { GRID_AVERAGE_ID } from '../../api/fantasyApi';
 import type { CardItem, DriverInfo, PlayerStats, Race, TeammateStats } from '../../types/f1';
@@ -150,13 +151,15 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
                 {mode !== 'teammates' && a && b && (
                     <>
                         <div className="compare-selects">
-                            <select value={a.id} onChange={(e) => onSelect(e.target.value)} style={{ borderColor: COLOR_A }}>
+                            <i className="ab-tag">A</i>
+                            <select value={a.id} onChange={(e) => onSelect(e.target.value)} style={{ borderColor: cssVar('compare-a') }}>
                                 {sorted.map((d) => (
                                     <option key={d.id} value={d.id}>{d.name}</option>
                                 ))}
                             </select>
                             <span className="compare-vs">vs</span>
-                            <select value={b.id} onChange={(e) => onCompare(e.target.value)} style={{ borderColor: COLOR_B }}>
+                            <i className="ab-tag">B</i>
+                            <select value={b.id} onChange={(e) => onCompare(e.target.value)} style={{ borderColor: cssVar('compare-b') }}>
                                 {sorted.map((d) => (
                                     <option key={d.id} value={d.id}>{d.name}</option>
                                 ))}

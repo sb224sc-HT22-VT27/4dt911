@@ -2,6 +2,7 @@
 import React from 'react';
 import * as d3 from 'd3';
 import type { Risk } from '../../types/f1';
+import { cssVar } from '../../theme/palettes';
 
 interface DistGraphProps {
     p10: number;
@@ -69,8 +70,8 @@ export const DistGraph: React.FC<DistGraphProps> = ({ p10, p50, p90, risk, ghost
             <svg viewBox={`0 0 ${width} ${height}`} className="dist-svg" preserveAspectRatio="xMidYMid meet">
                 <defs>
                     <linearGradient id="distGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#3987e5" stopOpacity="0.4" />
-                        <stop offset="100%" stopColor="#3987e5" stopOpacity="0" />
+                        <stop offset="0%" style={{ stopColor: cssVar('dist') }} stopOpacity="0.4" />
+                        <stop offset="100%" style={{ stopColor: cssVar('dist') }} stopOpacity="0" />
                     </linearGradient>
                 </defs>
 
@@ -80,15 +81,15 @@ export const DistGraph: React.FC<DistGraphProps> = ({ p10, p50, p90, risk, ghost
                         y={0}
                         width={xScale(p90) - xScale(p10)}
                         height={innerHeight}
-                        fill="#3987e5"
+                        style={{ fill: cssVar('dist') }}
                         opacity={0.06}
                     />
                     <line x1={0} y1={innerHeight} x2={innerWidth} y2={innerHeight} stroke="#253140" strokeWidth={1.5} />
                     {ghostPath && (
-                        <path d={ghostPath} fill="none" stroke="#8a97a8" strokeWidth={1.5} strokeDasharray="4 3" opacity={0.7} />
+                        <path d={ghostPath} fill="none" style={{ stroke: cssVar('dist-ghost') }} strokeWidth={1.5} strokeDasharray="4 3" opacity={0.7} />
                     )}
                     <path d={areaPath} fill="url(#distGradient)" />
-                    <path d={linePath} fill="none" stroke="#3987e5" strokeWidth={2} strokeLinecap="round" />
+                    <path d={linePath} fill="none" style={{ stroke: cssVar('dist') }} strokeWidth={2} strokeLinecap="round" />
 
                     {markers.map((m) => {
                         const x = xScale(m.value);

@@ -1,5 +1,6 @@
 // src/components/F1Card/DriverInfoPanel.tsx
 import React from 'react';
+import { cssVar } from '../../theme/palettes';
 import { HexChart } from '../Charts/HexChart';
 import { TeamBadge } from '../TeamPanel/TeamBadge';
 import { type CardItem, type Ratings } from '../../types/f1';
@@ -108,8 +109,8 @@ export const DriverInfoPanel: React.FC<DriverInfoPanelProps> = ({ item, gridRati
                     <span className="info-label">Ratings vs grid average</span>
                     <HexChart
                         series={[
-                            { label: item.name, color: '#3987e5', values: item.ratings },
-                            ...(gridRatings ? [{ label: 'Grid average', color: '#8b98a9', values: gridRatings }] : []),
+                            { label: item.name, color: cssVar('compare-a'), values: item.ratings },
+                            ...(gridRatings ? [{ label: 'Grid average', color: cssVar('grid-average'), dashed: true, values: gridRatings }] : []),
                         ]}
                     />
                 </section>

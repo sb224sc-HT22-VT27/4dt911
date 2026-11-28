@@ -5,6 +5,7 @@
     flex-direction: column;
     gap: 0.6rem;
     width: 100%;
+    height: 100%;
 }
 
 .team-header-bar {
@@ -49,7 +50,7 @@
 
 .budget-pill-container.budget-warning {
     border-color: var(--danger);
-    background-color: rgba(244, 63, 94, 0.08);
+    background-color: color-mix(in srgb, var(--c-danger) 8%, transparent);
 }
 
 .budget-meta {
@@ -154,20 +155,46 @@
 }
 
 .team-rows {
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.team-rows-gap {
-    height: 4px;
+/* "Drivers" / "Constructors" headings split the team list */
+.team-group-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    padding: 2px 2px 0;
+}
+
+.team-group-label:not(:first-child) {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+/* Constructor rows get the same stripes as constructor bubbles in the chart */
+.team-row-constructor {
+    background-image: repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.035) 0 6px,
+        transparent 6px 12px
+    );
 }
 
 .team-row {
     display: flex;
     align-items: center;
     gap: 5px;
-    height: clamp(24px, 3.9vh, 36px);
+    flex: 1 1 clamp(24px, 3.9vh, 2.2rem);
+    min-height: 22px;
+    max-height: 3.3rem;
+    container-type: inline-size;
     padding: 0 4px 0 6px;
     background: var(--panel-2);
     border: 1px solid var(--border);
@@ -185,17 +212,17 @@
 }
 
 .team-row.link-sel {
-    border-color: #3987e5;
-    box-shadow: 0 0 0 1px #3987e5;
+    border-color: var(--c-compare-a);
+    box-shadow: 0 0 0 1px var(--c-compare-a);
 }
 
 .team-row.link-cmp {
-    border-color: #d95926;
-    box-shadow: 0 0 0 1px #d95926;
+    border-color: var(--c-compare-b);
+    box-shadow: 0 0 0 1px var(--c-compare-b);
 }
 
 .team-row.is-drs {
-    box-shadow: inset 3px 0 0 #a855f7;
+    box-shadow: inset 3px 0 0 var(--c-drs);
 }
 
 .team-row-empty {
@@ -217,6 +244,26 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.name-short {
+    display: none;
+}
+
+@container (max-width: 17.5rem) {
+    .team-row .team-badge {
+        display: none;
+    }
+}
+
+@container (max-width: 21.5rem) {
+    .name-full {
+        display: none;
+    }
+
+    .name-short {
+        display: inline;
+    }
 }
 
 .team-row-price {
@@ -241,9 +288,9 @@
 .drs-btn {
     height: 20px;
     border-radius: 999px;
-    border: 1px solid rgba(168, 85, 247, 0.5);
+    border: 1px solid color-mix(in srgb, var(--c-drs) 50%, transparent);
     background: none;
-    color: #c4b5fd;
+    color: var(--c-drs-soft);
     font-size: 0.55rem;
     font-weight: 900;
     letter-spacing: 0.04em;
@@ -251,13 +298,13 @@
 }
 
 .drs-btn:hover {
-    border-color: #a855f7;
+    border-color: var(--c-drs);
     color: #fff;
 }
 
 .drs-btn.active {
-    background: #a855f7;
-    border-color: #a855f7;
+    background: var(--c-drs);
+    border-color: var(--c-drs);
     color: #fff;
 }
 
@@ -315,9 +362,9 @@
     background-color: var(--panel);
     border: 1px solid var(--border-strong);
     border-radius: 14px;
-    width: 90%;
+    width: calc(100% - 1.5rem);
     max-width: 520px;
-    max-height: 80vh;
+    max-height: calc(100dvh - 1.5rem);
     display: flex;
     flex-direction: column;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
@@ -490,7 +537,7 @@
 }
 
 .transfer-advice.extra {
-    border-left-color: #d95926;
+    border-left-color: var(--c-compare-b);
 }
 
 .plan-toggle {
@@ -528,7 +575,7 @@
 }
 
 .transfer-move.paid .move-cost {
-    color: #fb7185;
+    color: var(--c-negative-soft);
 }
 
 .transfer-note {
@@ -538,6 +585,7 @@
 }
 
 .transfers-dialog {
+    overflow-y: auto;
     max-width: 560px;
 }
 
@@ -573,13 +621,13 @@
 }
 
 .move-tag.out {
-    color: #fb7185;
-    background: rgba(251, 113, 133, 0.12);
+    color: var(--c-negative-soft);
+    background: color-mix(in srgb, var(--c-negative-soft) 12%, transparent);
 }
 
 .move-tag.in {
-    color: #4ade80;
-    background: rgba(74, 222, 128, 0.12);
+    color: var(--c-positive);
+    background: color-mix(in srgb, var(--c-positive) 12%, transparent);
 }
 
 .move-arrow {
@@ -697,8 +745,8 @@
 }
 
 .team-row.is-replacing {
-    border: 1px dashed #3987e5;
-    background: rgba(57, 135, 229, 0.12);
+    border: 1px dashed var(--c-replace);
+    background: color-mix(in srgb, var(--c-replace) 12%, transparent);
 }
 
 .team-budget-row {
@@ -707,4 +755,14 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 8px;
+}
+
+.team-budget-row .budget-pill-container {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding: 5px clamp(6px, 0.7vw, 12px);
+}
+
+.team-budget-row .clear-team-btn {
+    flex-shrink: 0;
 }

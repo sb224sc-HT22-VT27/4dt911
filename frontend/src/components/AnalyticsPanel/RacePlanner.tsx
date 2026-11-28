@@ -1,5 +1,6 @@
 // src/components/AnalyticsPanel/RacePlanner.tsx
 import React, { useEffect, useRef, useState } from 'react';
+import { cssVar, type PlannerToken } from '../../theme/palettes';
 import { TeamBadge } from '../TeamPanel/TeamBadge';
 import { linkClass, RISK_LABELS, type PlayerLink, type CardItem, type Race, type Risk, type RoundPoints, type TrackType } from '../../types/f1';
 
@@ -29,7 +30,7 @@ const shortName = (name: string) => name.replace(' Grand Prix', '').replace(' in
 const TRACK_SHORT: Record<TrackType, string> = { street: 'Street', high_speed: 'Fast', technical: 'Tech' };
 
 // One-hue sequential ramp, darkest = fewest points. Light cells get dark text for contrast.
-const RAMP = ['#0d366b', '#104281', '#184f95', '#1c5cab', '#256abf', '#2a78d6', '#3987e5', '#5598e7', '#6da7ec', '#86b6ef'];
+const RAMP = Array.from({ length: 10 }, (_, i) => cssVar(`planner-${i}` as PlannerToken));
 const cellStyle = (value: number, max: number): React.CSSProperties => {
     const step = Math.min(RAMP.length - 1, Math.max(0, Math.floor((value / max) * RAMP.length)));
     return { backgroundColor: RAMP[step], color: step >= 5 ? '#071116' : 'var(--text)' };

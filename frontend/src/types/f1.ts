@@ -232,3 +232,12 @@ export interface PlayerLink {
 
 export const linkClass = (link: PlayerLink, id: string) =>
   `${link.selectedId === id ? 'link-sel' : ''} ${link.compareId === id ? 'link-cmp' : ''} ${link.hoverId === id ? 'link-hover' : ''}`;
+
+// GET /status: whether the backend has predictions yet and where they came from
+export interface BackendStatus {
+    predictions: 'loading' | 'ready' | 'cached' | 'failed';
+    rounds: string[];
+    source: 'mlflow' | 'disk' | null;
+    updatedAt: string | null;
+    error: string | null;
+}
