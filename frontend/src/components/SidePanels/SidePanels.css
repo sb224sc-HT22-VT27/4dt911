@@ -58,7 +58,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 4px 12px;
-    font-size: 0.68rem;
+    font-size: 0.74rem;
     color: var(--muted);
 }
 
@@ -100,7 +100,7 @@
 }
 
 .stat-tile-label {
-    font-size: 0.58rem;
+    font-size: 0.66rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -132,7 +132,7 @@
 }
 
 .compare-vs {
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     font-weight: 800;
     color: var(--dim);
     text-transform: uppercase;
@@ -145,7 +145,7 @@
 }
 
 .compare-group-title {
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -169,7 +169,7 @@
 }
 
 .compare-label {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -240,7 +240,7 @@
 
 .drs-row.empty {
     font-weight: 500;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--dim);
     background: none;
     border-style: dashed;
@@ -248,7 +248,7 @@
 }
 
 .drs-badge {
-    font-size: 0.58rem;
+    font-size: 0.66rem;
     font-weight: 900;
     letter-spacing: 0.04em;
     color: #fff;
@@ -280,7 +280,7 @@
     border: none;
     background: none;
     color: var(--dim);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     padding: 5px 0;
     border-radius: 6px;
@@ -349,7 +349,7 @@
 }
 
 .h2h-label {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -413,7 +413,7 @@
     border: 1px solid var(--border-strong);
     background: none;
     color: var(--text);
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     font-weight: 800;
     padding: 4px 8px;
     border-radius: 8px;
@@ -455,7 +455,7 @@
     border: 1px solid var(--border-strong);
     background: none;
     color: var(--muted);
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 6px;
@@ -476,7 +476,7 @@
 .setting-label {
     display: flex;
     justify-content: space-between;
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -505,7 +505,7 @@
     border: none;
     background: none;
     color: var(--muted);
-    font-size: 0.66rem;
+    font-size: 0.72rem;
     font-weight: 700;
     padding: 3px 0;
     border-radius: 5px;
@@ -529,7 +529,7 @@
 }
 
 .setting-value {
-    font-size: 0.68rem;
+    font-size: 0.74rem;
     text-align: right;
 }
 
@@ -590,7 +590,7 @@
     flex: 1;
     min-width: 0;
     margin: 0 8px;
-    font-size: 0.64rem;
+    font-size: 0.71rem;
     color: var(--muted);
     text-align: right;
     white-space: nowrap;
@@ -687,7 +687,7 @@
 }
 
 .stat-diff {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 800;
     color: var(--muted);
 }
@@ -766,7 +766,7 @@
     display: inline-block;
     margin: 0 4px;
     font-style: normal;
-    font-size: 0.58rem;
+    font-size: 0.66rem;
     font-weight: 900;
     line-height: 1;
     padding: 2px 4px;

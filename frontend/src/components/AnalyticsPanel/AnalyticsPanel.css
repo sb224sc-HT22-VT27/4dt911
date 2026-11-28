@@ -67,7 +67,7 @@
     border: 1px solid var(--border);
     background: none;
     color: var(--muted);
-    font-size: 0.68rem;
+    font-size: 0.74rem;
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 999px;
@@ -82,7 +82,7 @@
 .ppm-axis-hint {
     color: var(--muted);
     flex: 1 1 auto;
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     color: var(--dim);
 }
 
@@ -132,7 +132,7 @@
 
 .bubble-guide text {
     fill: var(--muted);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
 }
 
 .bubble {
@@ -294,13 +294,13 @@
 }
 
 .planner-round {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 900;
     color: var(--dim);
 }
 
 .planner-race {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
@@ -308,7 +308,7 @@
 }
 
 .planner-track {
-    font-size: 0.55rem;
+    font-size: 0.64rem;
     color: var(--accent);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -375,7 +375,7 @@ tr.in-team .planner-name {
 }
 
 .planner-price {
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     color: var(--dim);
 }
 
@@ -442,7 +442,7 @@ tr.in-team .planner-name {
     gap: 8px;
     margin-left: 12px;
     margin-right: auto;
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;

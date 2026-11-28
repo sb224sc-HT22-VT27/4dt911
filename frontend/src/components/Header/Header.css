@@ -11,7 +11,7 @@
 }
 
 .race-select-round {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 900;
     color: var(--dim);
 }
@@ -38,12 +38,12 @@
 }
 
 .race-select-meta {
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     color: var(--muted);
 }
 
 .race-select-track {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -92,7 +92,7 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 4px 10px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--muted);
     cursor: help;

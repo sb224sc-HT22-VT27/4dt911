@@ -25,7 +25,7 @@ interface TeamPanelProps {
 
 // Compact display names for narrow rows; the full name stays in the tooltip
 const shortName = (item: CardItem) => {
-    if (item.kind === 'constructor') return item.name.replace(/ (Racing|F1 Team)$/, '');
+    if (item.kind === 'constructor') return item.name.replace(/ (Racing|F1 Team)$/, '').replace('Racing Bulls', 'RB');
     return item.name.split(' ').slice(-1)[0]; // surname
 };
 

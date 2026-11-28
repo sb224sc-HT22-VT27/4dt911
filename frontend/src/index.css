@@ -46,8 +46,8 @@
   --border: #1e2a37;
   --border-strong: #2a3a4b;
   --text: #e8eef4;
-  --muted: #8494a5;
-  --dim: #56677a;
+  --muted: #9fadbd; /* secondary text, ~7.8:1 on panels */
+  --dim: #7f8fa1; /* labels and hints, ~5.4:1 on panels (WCAG AA) */
   --accent: var(--c-accent);
   --danger: var(--c-danger);
   /* Floor -> ceiling is an ordered scale, so one hue from dark to light */

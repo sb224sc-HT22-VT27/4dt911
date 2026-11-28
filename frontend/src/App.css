@@ -283,7 +283,15 @@ header .race-select { justify-self: center; max-width: 100%; }
 
 /* Short screens: tighter team list so Settings and Optimize always fit */
 @media (max-height: 720px) and (min-width: 1101px) {
-  .team-group-label:not(:first-child) {
+  .panel-team .team-group-label {
+    font-size: 0.62rem;
+  }
+
+  .panel-team .team-budget-row {
+    margin-bottom: 3px;
+  }
+
+  .panel-team .team-group-label:not(:first-child) {
     margin-top: 2px;
     padding-top: 4px;
   }

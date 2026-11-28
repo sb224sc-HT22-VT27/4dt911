@@ -104,7 +104,7 @@ export const DistGraph: React.FC<DistGraphProps> = ({ p10, p50, p90, risk, ghost
                                         {m.value}
                                     </text>
                                 )}
-                                <text x={x} y={innerHeight + 16} textAnchor="middle" fontSize="9" fontWeight={700}>
+                                <text x={x} y={innerHeight + 16} textAnchor="middle" fontSize="10.5" fontWeight={700}>
                                     {m.label}
                                 </text>
                             </g>
