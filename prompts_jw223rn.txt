@@ -54,3 +54,4 @@ Make another button next to guide and rules that should showcase to the user rou
 
 Look at this ml-training and create a rough draft of how it sohuld be explained on the webpage.
 
+Take this webpage colors and make new modes for different variants of colorblindness.
