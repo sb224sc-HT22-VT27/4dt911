@@ -13,12 +13,13 @@ interface DriverInfoPanelProps {
     blocker: string | null; // why it can't be added, or null
     onAdd: (item: CardItem) => void;
     onRemove: (id: string) => void;
+    hideAction?: boolean; // no add/remove button while a swap is in progress
 }
 
 const finishClass = (position: number, dnf: boolean) =>
     dnf ? 'dnf' : position <= 3 ? 'podium' : position <= 10 ? 'points' : 'out';
 
-export const DriverInfoPanel: React.FC<DriverInfoPanelProps> = ({ item, gridRatings, inTeam, blocker, onAdd, onRemove }) => {
+export const DriverInfoPanel: React.FC<DriverInfoPanelProps> = ({ item, gridRatings, inTeam, blocker, onAdd, onRemove, hideAction }) => {
     if (!item) {
         return (
             <div className="info-panel">
@@ -50,7 +51,7 @@ export const DriverInfoPanel: React.FC<DriverInfoPanelProps> = ({ item, gridRati
                     </div>
                 </div>
             </div>
-            {inTeam ? (
+            {hideAction ? null : inTeam ? (
                 <button type="button" className="info-action remove" onClick={() => onRemove(item.id)}>
                     Remove from team
                 </button>

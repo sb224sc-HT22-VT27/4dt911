@@ -241,10 +241,16 @@ function App() {
   const selected = everyone.find((i) => i.id === selectedId) ?? drivers.find(Boolean) ?? team[0];
   // The comparison target only counts when it is the same kind as the selected player
   const compared = everyone.find((i) => i.id === compareId);
+  // Without a valid pick, B is the first other player of the same kind (your team first), like the Compare panel
+  const defaultCompare = selected
+    ? [...team, ...(selected.kind === 'driver' ? allDrivers : allConstructors)].find(
+        (i) => i.kind === selected.kind && i.id !== selected.id
+      )
+    : undefined;
   const activeCompareId =
     compareId === GRID_AVERAGE_ID || (compared && selected && compared.kind === selected.kind && compared.id !== selected.id)
       ? compareId
-      : null;
+      : (defaultCompare?.id ?? null);
   const remainingBudget = Number((budget - team.reduce((sum, i) => sum + i.price, 0)).toFixed(1));
 
   // Replace mode ends by itself when the player going out is no longer in that slot
@@ -268,7 +274,7 @@ function App() {
     selectedId: outItem?.id ?? selected?.id ?? null,
     compareId: replacing ? candidate?.id ?? activeCompareId : activeCompareId,
     hoverId,
-    replacing: !!replacing,
+    replacing: replacing?.kind ?? null,
     fade: (id) => {
       const item = everyone.find((i) => i.id === id);
       return !!replacing && !!item && id !== replacing.outId && !isEligible(item);
@@ -665,7 +671,8 @@ function App() {
                   ?.ratings
               }
               inTeam={!!selected && team.some((i) => i.id === selected.id)}
-              blocker={selected && !replacing ? addBlocker(selected) : 'Swap in progress'}
+              blocker={selected ? addBlocker(selected) : null}
+              hideAction={!!replacing}
               onAdd={addToTeam}
               onRemove={removeFromTeam}
             />

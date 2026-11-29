@@ -1,28 +1,19 @@
 // src/components/SidePanels/TeammatesView.tsx
-import React, { useState } from 'react';
+import React from 'react';
 import { CompareRow } from './CompareRow';
 import { cssVar } from '../../theme/palettes';
-import type { CardItem, DriverInfo, TeammateStats } from '../../types/f1';
+import type { DriverInfo, TeammateStats } from '../../types/f1';
 
 interface TeammatesViewProps {
-    teammates: TeammateStats[];
+    pair: TeammateStats; // the team is picked in the Compare header
     driverInfo: Map<string, DriverInfo>;
-    constructors: CardItem[];
-    defaultConstructorId?: string;
 }
 
-export const TeammatesView: React.FC<TeammatesViewProps> = ({ teammates, driverInfo, constructors, defaultConstructorId }) => {
-    const [constructorId, setConstructorId] = useState('');
-    const pair =
-        teammates.find((t) => t.constructorId === constructorId) ??
-        teammates.find((t) => t.constructorId === defaultConstructorId) ??
-        teammates[0];
-    if (!pair) return null;
+export const TeammatesView: React.FC<TeammatesViewProps> = ({ pair, driverInfo }) => {
 
     const [a, b] = pair.drivers.map((id) => driverInfo.get(id));
     const nameA = a?.name ?? 'Driver A';
     const nameB = b?.name ?? 'Driver B';
-    const teams = constructors.filter((c) => teammates.some((t) => t.constructorId === c.id));
 
     const h2h = (label: string, [winsA, winsB]: [number, number]) => (
         <div className="h2h-row">
@@ -47,14 +38,6 @@ export const TeammatesView: React.FC<TeammatesViewProps> = ({ teammates, driverI
     return (
         <div className="teammates-view">
             <div className="h2h-top">
-                <select className="team-select" value={pair.constructorId} onChange={(e) => setConstructorId(e.target.value)}>
-                    {teams.map((c) => (
-                        <option key={c.id} value={c.id}>
-                            {c.name}
-                        </option>
-                    ))}
-                </select>
-
                 <div className="h2h-names">
                     <span>
                         <i className="name-dot" style={{ backgroundColor: cssVar('compare-a') }} />

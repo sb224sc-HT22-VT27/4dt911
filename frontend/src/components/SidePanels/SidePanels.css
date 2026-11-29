@@ -753,10 +753,6 @@
     gap: 14px;
 }
 
-.h2h-top .team-select {
-    width: 200px;
-    flex-shrink: 0;
-}
 
 .h2h-top .h2h-names {
     flex: 1;

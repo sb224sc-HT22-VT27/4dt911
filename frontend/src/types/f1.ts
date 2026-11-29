@@ -224,7 +224,7 @@ export interface PlayerLink {
   selectedId: string | null;
   compareId: string | null;
   hoverId: string | null;
-  replacing: boolean;
+  replacing: ItemKind | null; // kind of player being replaced, null when not in replace mode
   fade: (id: string) => boolean;
   onPick: (id: string, e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => void;
   onHover: (id: string | null) => void;

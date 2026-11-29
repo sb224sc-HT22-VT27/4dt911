@@ -96,6 +96,7 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
     const [mode, setMode] = useState<Mode>('driver');
     const [tab, setTab] = useState<Tab>('ratings');
     const [seenId, setSeenId] = useState(selectedId);
+    const [pairId, setPairId] = useState('');
 
     // A new selection of the other kind switches the mode to match (Teammates stays as it is)
     if (seenId !== selectedId) {
@@ -118,6 +119,13 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
     const isGrid = compareId === GRID_AVERAGE_ID && grid !== undefined;
     const b: Side | undefined = isGrid ? grid : (items.find((d) => d.id === compareId) ?? [...picked, ...items].find((d) => d.id !== a?.id) ?? items[1]);
     const sorted = [...items].sort((x, y) => x.name.localeCompare(y.name));
+
+    // Teammates mode: which team's pair to show (your team's constructor by default)
+    const pair =
+        teammates.find((t) => t.constructorId === pairId) ??
+        teammates.find((t) => t.constructorId === teamConstructors.find(Boolean)?.id) ??
+        teammates[0];
+    const pairTeams = constructors.filter((c) => teammates.some((t) => t.constructorId === c.id));
 
     const switchMode = (m: Mode) => {
         setMode(m);
@@ -148,6 +156,17 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
                         </button>
                     ))}
                 </div>
+                {mode === 'teammates' && pair && (
+                    <div className="compare-selects">
+                        <select value={pair.constructorId} onChange={(e) => setPairId(e.target.value)} aria-label="Team">
+                            {pairTeams.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
                 {mode !== 'teammates' && a && b && (
                     <>
                         <div className="compare-selects">
@@ -178,12 +197,7 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
             </div>
 
             {mode === 'teammates' ? (
-                <TeammatesView
-                    teammates={teammates}
-                    driverInfo={driverInfo}
-                    constructors={constructors}
-                    defaultConstructorId={teamConstructors.find(Boolean)?.id}
-                />
+                pair && <TeammatesView pair={pair} driverInfo={driverInfo} />
             ) : (
                 a &&
                 b &&

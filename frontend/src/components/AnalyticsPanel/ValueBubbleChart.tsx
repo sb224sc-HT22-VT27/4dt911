@@ -39,7 +39,9 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
     addBlocker,
     onAdd,
 }) => {
-    const [filter, setFilter] = useState<Filter>('driver');
+    const [chosenFilter, setFilter] = useState<Filter>('driver');
+    // While replacing a player, only that kind is shown
+    const filter: Filter = link.replacing ?? chosenFilter;
     const [mode, setMode] = useState<Mode>('predicted');
     const plotRef = useRef<HTMLDivElement>(null);
     const [size, setSize] = useState({ width: 700, height: 260 });
@@ -112,13 +114,12 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
     const valueLegend =
         filter === 'driver' ? 'top 5 drivers' : filter === 'constructor' ? 'top 2 constructors' : 'top 5 drivers + top 2 constructors';
 
-    // Label team + top value picks; skip a label that would overlap one already placed
-    const priority = (id: string) =>
-        id === link.selectedId ? 3 : id === link.compareId ? 2 : teamIds.has(id) ? 1 : 0;
+    // Only the selected (A) and compared (B) players get a name label (always both); everyone else shows it on hover
+    const priority = (id: string) => (id === link.selectedId ? 1 : 0);
     const labels = new Map<string, { x: number; y: number; anchor: 'start' | 'end' }>();
     const placed: { x1: number; x2: number; y1: number; y2: number }[] = [];
     const candidates = items
-        .filter((i) => teamIds.has(i.id) || topValue.has(i.id) || i.id === link.selectedId || i.id === link.compareId)
+        .filter((i) => i.id === link.selectedId || i.id === link.compareId)
         .sort((a, b) => priority(b.id) - priority(a.id));
     for (const item of candidates) {
         const w = item.code.length * CHAR_W;
@@ -130,6 +131,10 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
             { x: cx - rad, anchor: 'end' as const, y: cy },
             { x: cx + rad, anchor: 'start' as const, y: cy - 14 },
             { x: cx + rad, anchor: 'start' as const, y: cy + 14 },
+            { x: cx - rad, anchor: 'end' as const, y: cy - 14 },
+            { x: cx - rad, anchor: 'end' as const, y: cy + 14 },
+            { x: cx + rad, anchor: 'start' as const, y: cy - 28 },
+            { x: cx - rad, anchor: 'end' as const, y: cy + 28 },
         ];
         const fits = (o: (typeof options)[number]) => {
             const x1 = o.anchor === 'start' ? o.x : o.x - w;
@@ -137,14 +142,15 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
             const free = !placed.some((p) => box.x1 < p.x2 && box.x2 > p.x1 && box.y1 < p.y2 && box.y2 > p.y1);
             return free ? box : null;
         };
-        for (const o of options) {
-            const box = fits(o);
-            if (box) {
-                placed.push(box);
-                labels.set(item.id, o);
-                break;
-            }
-        }
+        // B's label goes on the side facing away from A first, so it doesn't sit on A's bubble
+        const selectedItem = items.find((i) => i.id === link.selectedId);
+        const awayLeft = item.id !== link.selectedId && selectedItem && cx < x(selectedItem.price);
+        const ordered = awayLeft ? [...options.filter((o) => o.anchor === 'end'), ...options.filter((o) => o.anchor === 'start')] : options;
+        // Both A and B are always labelled: if every spot is taken, use the last one anyway
+        const spot = ordered.find((o) => fits(o)) ?? ordered[ordered.length - 1];
+        const box = fits(spot);
+        if (box) placed.push(box);
+        labels.set(item.id, spot);
     }
 
     return (
@@ -169,6 +175,7 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
                             type="button"
                             className={filter === f.id ? 'active' : ''}
                             onClick={() => setFilter(f.id)}
+                            disabled={!!link.replacing}
                         >
                             {f.label}
                         </button>

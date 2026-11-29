@@ -495,3 +495,12 @@ tr.in-team .planner-name {
     stroke-width: 2.5px;
     stroke-linejoin: round;
 }
+
+/* Filters are locked to the replaced player's kind during a swap */
+.ppm-kind-toggle button:disabled {
+    cursor: default;
+}
+
+.ppm-kind-toggle button:disabled:not(.active) {
+    opacity: 0.4;
+}

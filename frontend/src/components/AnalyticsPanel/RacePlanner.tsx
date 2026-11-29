@@ -49,7 +49,9 @@ export const RacePlanner: React.FC<RacePlannerProps> = ({
     addBlocker,
     onAdd,
 }) => {
-    const [filter, setFilter] = useState<Filter>('driver');
+    const [chosenFilter, setFilter] = useState<Filter>('driver');
+    // While replacing a player, only that kind is shown
+    const filter: Filter = link.replacing ?? chosenFilter;
     // 'total' or a round number
     const [sortBy, setSortBy] = useState('total');
 
@@ -71,7 +73,13 @@ export const RacePlanner: React.FC<RacePlannerProps> = ({
             <div className="ppm-toolbar">
                 <div className="ppm-kind-toggle">
                     {FILTERS.map((f) => (
-                        <button key={f.id} type="button" className={filter === f.id ? 'active' : ''} onClick={() => setFilter(f.id)}>
+                        <button
+                            key={f.id}
+                            type="button"
+                            className={filter === f.id ? 'active' : ''}
+                            onClick={() => setFilter(f.id)}
+                            disabled={!!link.replacing}
+                        >
                             {f.label}
                         </button>
                     ))}
