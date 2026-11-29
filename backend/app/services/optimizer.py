@@ -8,12 +8,21 @@ from app.services import data_store, scoring
 SWAP_PENALTY = 10
 
 
-def evaluate(req: EvaluateRequest) -> dict:
+def check_team(drivers: list[str], constructors: list[str]) -> None:
+    """ValueError for unknown ids or ids listed under the wrong kind."""
     P = data_store.players()
-    ids = req.drivers + req.constructors
-    unknown = [i for i in ids if i not in P]
+    unknown = [i for i in drivers + constructors if i not in P]
     if unknown:
         raise ValueError(f"Unknown player ids: {unknown}")
+    wrong = [i for i in drivers if P[i].kind != "driver"] + [i for i in constructors if P[i].kind != "constructor"]
+    if wrong:
+        raise ValueError(f"Wrong player kind for ids: {wrong}")
+
+
+def evaluate(req: EvaluateRequest) -> dict:
+    P = data_store.players()
+    check_team(req.drivers, req.constructors)
+    ids = req.drivers + req.constructors
     rows = {r.id: r for r in scoring.all_rows(req)}
     tot = {k: sum(getattr(rows[i], k) for i in ids if i in rows) for k in RISKS}
     drs = req.drs if req.drs in req.drivers else None

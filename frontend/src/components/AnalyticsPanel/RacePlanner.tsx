@@ -1,6 +1,8 @@
 // src/components/AnalyticsPanel/RacePlanner.tsx
-import React, { useState } from 'react';
-import { RISK_LABELS, type CardItem, type Race, type Risk, type RoundPoints, type TrackType } from '../../types/f1';
+import React, { useEffect, useRef, useState } from 'react';
+import { cssVar, type PlannerToken } from '../../theme/palettes';
+import { TeamBadge } from '../TeamPanel/TeamBadge';
+import { linkClass, RISK_LABELS, type PlayerLink, type CardItem, type Race, type Risk, type RoundPoints, type TrackType } from '../../types/f1';
 
 type Filter = 'team' | 'driver' | 'constructor';
 
@@ -12,6 +14,7 @@ interface RacePlannerProps {
     data: RoundPoints[];
     players: Map<string, CardItem>;
     teamIds: Set<string>;
+    link: PlayerLink;
     risk: Risk;
     addBlocker: (item: CardItem) => string | null;
     onAdd: (item: CardItem) => void;
@@ -27,7 +30,7 @@ const shortName = (name: string) => name.replace(' Grand Prix', '').replace(' in
 const TRACK_SHORT: Record<TrackType, string> = { street: 'Street', high_speed: 'Fast', technical: 'Tech' };
 
 // One-hue sequential ramp, darkest = fewest points. Light cells get dark text for contrast.
-const RAMP = ['#0d366b', '#104281', '#184f95', '#1c5cab', '#256abf', '#2a78d6', '#3987e5', '#5598e7', '#6da7ec', '#86b6ef'];
+const RAMP = Array.from({ length: 10 }, (_, i) => cssVar(`planner-${i}` as PlannerToken));
 const cellStyle = (value: number, max: number): React.CSSProperties => {
     const step = Math.min(RAMP.length - 1, Math.max(0, Math.floor((value / max) * RAMP.length)));
     return { backgroundColor: RAMP[step], color: step >= 5 ? '#071116' : 'var(--text)' };
@@ -41,13 +44,21 @@ export const RacePlanner: React.FC<RacePlannerProps> = ({
     data,
     players,
     teamIds,
+    link,
     risk,
     addBlocker,
     onAdd,
 }) => {
-    const [filter, setFilter] = useState<Filter>('driver');
+    const [chosenFilter, setFilter] = useState<Filter>('driver');
+    // While replacing a player, only that kind is shown
+    const filter: Filter = link.replacing ?? chosenFilter;
     // 'total' or a round number
     const [sortBy, setSortBy] = useState('total');
+
+    const selectedRow = useRef<HTMLTableRowElement>(null);
+    useEffect(() => {
+        selectedRow.current?.scrollIntoView({ block: 'nearest' });
+    }, [link.selectedId, filter]);
 
     const sortValue = (row: RoundPoints) => (sortBy === 'total' ? row.total : row.points[sortBy] ?? -Infinity);
     const rows = data
@@ -62,7 +73,13 @@ export const RacePlanner: React.FC<RacePlannerProps> = ({
             <div className="ppm-toolbar">
                 <div className="ppm-kind-toggle">
                     {FILTERS.map((f) => (
-                        <button key={f.id} type="button" className={filter === f.id ? 'active' : ''} onClick={() => setFilter(f.id)}>
+                        <button
+                            key={f.id}
+                            type="button"
+                            className={filter === f.id ? 'active' : ''}
+                            onClick={() => setFilter(f.id)}
+                            disabled={!!link.replacing}
+                        >
                             {f.label}
                         </button>
                     ))}
@@ -113,12 +130,15 @@ export const RacePlanner: React.FC<RacePlannerProps> = ({
                             const inTeam = teamIds.has(row.id);
                             const blocker = inTeam ? null : addBlocker(player);
                             return (
-                                <tr key={row.id} className={inTeam ? 'in-team' : ''}>
-                                    <td className="planner-player">
-                                        <span
-                                            className={`planner-dot ${player.kind === 'constructor' ? 'striped' : ''}`}
-                                            style={{ '--dot': player.avatarColor } as React.CSSProperties}
-                                        />
+                                <tr
+                                    key={row.id}
+                                    ref={row.id === link.selectedId ? selectedRow : undefined}
+                                    className={`${inTeam ? 'in-team' : ''} ${link.fade(row.id) ? 'faded' : ''} ${linkClass(link, row.id)}`}
+                                    onMouseEnter={() => link.onHover(row.id)}
+                                    onMouseLeave={() => link.onHover(null)}
+                                >
+                                    <td className="planner-player" onClick={(e) => link.onPick(row.id, e)}>
+                                        <TeamBadge item={player} />
                                         <span className="planner-name">{player.name}</span>
                                         <span className="planner-price">€{player.price}M</span>
                                     </td>
@@ -134,7 +154,7 @@ export const RacePlanner: React.FC<RacePlannerProps> = ({
                                     })}
                                     <td className="planner-total">{row.total}</td>
                                     <td className="planner-action">
-                                        {inTeam ? (
+                                        {link.replacing ? null : inTeam ? (
                                             <span className="planner-owned" title="In your team">
                                                 ✓
                                             </span>
