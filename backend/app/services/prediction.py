@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 import unicodedata
@@ -9,12 +10,12 @@ import mlflow
 from mlflow.tracking import MlflowClient
 
 from app.schemas.prediction import DriverPrediction, FantasyPoints, Predictions, ConstructorBreakdown, ConstructorPrediction
+from app.services import prediction_store as store
 from app.services.freeze import read_kaggle, season, freeze_date
+from app.services.upcomming_race import upcoming_races_view
 
-# {season: {round: {driver_slug: DriverPrediction}}}
-PREDICTION_CACHE: dict[str, dict[str, dict[str, DriverPrediction]]] = {}
+log = logging.getLogger(__name__)
 
-CONSTRUCTOR_CACHE: dict[str, dict[str, dict[str, ConstructorPrediction]]] = {}
 DRIVERS_CSV = "../data/f1-fantasy-data/drivers.csv"
 
 EXPERIMENT_NAME = "F1_Fantasy_Baseline"
@@ -107,16 +108,16 @@ def _load_lightgbm_model(experiment_id: str, run_id: str, name: str):
     match = next((m for m in candidates if m.source_run_id == run_id), None)
     if match is None:
         match = max(candidates, key=lambda m: m.creation_timestamp)
-        print(f"WARNING: no '{name}' linked to run {run_id}; using newest ({match.model_id}).")
+        log.warning("No '%s' linked to run %s; using newest (%s).", name, run_id, match.model_id)
     else:
-        print(f"Loading {name} from {match.model_id}")
+        log.info("Loading %s from %s", name, match.model_id)
     return mlflow.lightgbm.load_model(f"models:/{match.model_id}")
 
 
 def _load_latest_run_artifacts() -> tuple:
     """Needs MLFLOW_TRACKING_URI, MLFLOW_TRACKING_USERNAME and
     MLFLOW_TRACKING_PASSWORD in the environment (never hardcode them)."""
-    os.environ["MLFLOW_TRACKING_URI"] = "https://dagshub.com/SamuelFredricBerg/4dt911.mlflow"
+    os.environ.setdefault("MLFLOW_TRACKING_URI", "https://dagshub.com/SamuelFredricBerg/4dt911.mlflow")
     mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
     client = MlflowClient()
 
@@ -127,7 +128,7 @@ def _load_latest_run_artifacts() -> tuple:
     if not runs:
         raise RuntimeError("No MLflow runs found. Did you upload the models?")
     run_id = runs[0].info.run_id
-    print(f"Using MLflow run {run_id}")
+    log.info("Using MLflow run %s", run_id)
 
     exp_id = experiment.experiment_id
     quali_model = _load_lightgbm_model(exp_id, run_id, "quali_ranker_model")
@@ -145,9 +146,9 @@ def _load_latest_run_artifacts() -> tuple:
     return quali_model, race_model, dnf_model, feature_dict
 
 
-def load_predictions(season: str, round_num: str, race_name: str, date: str,
-                     circuit_id: int | None = None, artifacts: tuple | None = None) -> None:
-    """Run the models for one race and fill PREDICTION_CACHE."""
+def predict_round(race_name: str, date: str, circuit_id: int | None = None,
+                  artifacts: tuple | None = None) -> tuple[dict, dict]:
+    """Run the models for one race. Returns (driver predictions, constructor predictions)."""
     quali_model, race_model, dnf_model, feature_dict = artifacts or _load_latest_run_artifacts()
 
     grid_df = pd.DataFrame.from_dict(feature_dict, orient="index").reset_index()
@@ -190,34 +191,66 @@ def load_predictions(season: str, round_num: str, race_name: str, date: str,
             ),
         )
 
-    PREDICTION_CACHE.setdefault(season, {})[round_num] = round_cache
-    print(f"Cached predictions for {len(round_cache)} drivers ({season} R{round_num}).")
+    return round_cache, _build_constructor_predictions(grid_df, race_name, date)
 
-    CONSTRUCTOR_CACHE.setdefault(season, {})[round_num] = _build_constructor_predictions(
-        grid_df, race_name, date
-    )
+
+def load_predictions(season: str, round_num: str, race_name: str, date: str,
+                     circuit_id: int | None = None, artifacts: tuple | None = None) -> None:
+    """Predict one race and add it to the live cache (used by the dev script app/test.py)."""
+    drivers, constructors = predict_round(race_name, date, circuit_id, artifacts)
+    new_d = {s: dict(r) for s, r in store.driver_cache().items()}
+    new_c = {s: dict(r) for s, r in store.constructor_cache().items()}
+    new_d.setdefault(season, {})[round_num] = drivers
+    new_c.setdefault(season, {})[round_num] = constructors
+    store.set_data(new_d, new_c, "mlflow")
 
 
 def load_all_predictions(races: list[dict]) -> None:
-    """Predict every upcoming race. Models are downloaded once, only track features change."""
+    """Predict every upcoming race. Models are downloaded once, only track features change.
+    The caches are built completely first and swapped in at the end, then saved to disk."""
     artifacts = _load_latest_run_artifacts()
     kaggle = read_kaggle("races.csv")
     kaggle = kaggle[kaggle["year"] == season()]
     circuit_of = dict(zip(kaggle["round"].astype(int).astype(str), kaggle["circuitId"].astype(int)))
+    drivers, constructors = {}, {}
     for r in races:
-        load_predictions(str(season()), r["round"], r["name"], r["date"],
-                         circuit_id=circuit_of.get(r["round"]), artifacts=artifacts)
+        drivers[r["round"]], constructors[r["round"]] = predict_round(
+            r["name"], r["date"], circuit_id=circuit_of.get(r["round"]), artifacts=artifacts)
+        log.info("Predicted %d drivers for R%s", len(drivers[r["round"]]), r["round"])
+    store.set_data({str(season()): drivers}, {str(season()): constructors}, "mlflow")
+    store.save_to_disk()
+
+
+def load_in_background() -> None:
+    """Thread target: load predictions from MLflow. Errors are kept in the status, never raised."""
+    try:
+        races = upcoming_races_view()
+        if not races:
+            raise RuntimeError("No upcoming races found")
+        load_all_predictions(races)
+    except Exception as e:
+        log.exception("Loading predictions failed")
+        store.set_error(f"{type(e).__name__}: {str(e)[:200]}")
+
+
+def _next_round_pred(cache: dict, key: str):
+    """Prediction for `key` in the next upcoming round (lowest cached round), or None."""
+    by_round = cache.get(str(season()), {})
+    for rnd in sorted(by_round, key=int):
+        if key in by_round[rnd]:
+            return by_round[rnd][key]
+    return None
 
 
 def get_expected_points(driver_slug: str) -> int | None:
-    """P50 points for the most recently loaded race, or None if unavailable.
-    Use this to replace the random placeholders in the loaders."""
-    for season in reversed(list(PREDICTION_CACHE)):
-        for round_num in reversed(list(PREDICTION_CACHE[season])):
-            pred = PREDICTION_CACHE[season][round_num].get(driver_slug)
-            if pred:
-                return round(pred.fantasy_points.expected_p50)
-    return None
+    """P50 points for the next upcoming round, or None if predictions aren't loaded."""
+    pred = _next_round_pred(store.driver_cache(), driver_slug)
+    return round(pred.fantasy_points.expected_p50) if pred else None
+
+
+def get_constructor_expected_points(team_key: str) -> int | None:
+    pred = _next_round_pred(store.constructor_cache(), team_key)
+    return round(pred.fantasy_points.expected_p50) if pred else None
 
 
 def _slugify(name: str) -> str:
@@ -273,7 +306,7 @@ def _build_constructor_predictions(grid_df: pd.DataFrame, race_name: str, date: 
     for _, row in grid_df.iterrows():
         team = team_map.get(row["driver_slug"])
         if team is None:
-            print(f"No team found for driver slug '{row['driver_slug']}', skipping.")
+            log.warning("No team found for driver slug '%s', skipping.", row["driver_slug"])
             continue
         by_team.setdefault(team, []).append(row)
 
@@ -303,11 +336,3 @@ def _build_constructor_predictions(grid_df: pd.DataFrame, race_name: str, date: 
             ),
         )
     return out
-
-def get_constructor_expected_points(team_key: str) -> int | None:
-    for season in reversed(list(CONSTRUCTOR_CACHE)):
-        for round_num in reversed(list(CONSTRUCTOR_CACHE[season])):
-            pred = CONSTRUCTOR_CACHE[season][round_num].get(team_key)
-            if pred:
-                return round(pred.fantasy_points.expected_p50)
-    return None

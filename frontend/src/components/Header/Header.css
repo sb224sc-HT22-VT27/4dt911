@@ -11,7 +11,7 @@
 }
 
 .race-select-round {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 900;
     color: var(--dim);
 }
@@ -38,17 +38,62 @@
 }
 
 .race-select-meta {
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     color: var(--muted);
 }
 
 .race-select-track {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--accent);
-    border: 1px solid rgba(45, 212, 191, 0.35);
+    border: 1px solid color-mix(in srgb, var(--c-accent) 35%, transparent);
     padding: 1px 7px;
     border-radius: 999px;
+}
+
+.color-mode {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 5px 8px 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.color-mode:hover,
+.color-mode:focus-within {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+.color-mode select {
+    background: none;
+    border: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+}
+
+.color-mode select option {
+    background: var(--panel);
+}
+
+/* Shown when the backend serves the predictions saved on disk */
+.data-chip {
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: help;
 }

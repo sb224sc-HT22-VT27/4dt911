@@ -1,17 +1,17 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 Risk = Literal["floor", "expected", "ceiling"]
 RISKS = ("floor", "expected", "ceiling")
 
 
 class Settings(BaseModel):
-    rounds: list[str]
+    rounds: list[str] = Field(min_length=1, max_length=10)
     risk: Risk = "expected"
-    form: float = 0
-    track: float = 0
-    dnf: float = 0
+    form: float = Field(0, ge=0, le=100)
+    track: float = Field(0, ge=0, le=100)
+    dnf: float = Field(0, ge=0, le=100)
 
 
 class UpcomingRace(BaseModel):
@@ -36,8 +36,15 @@ class PredictionRow(BaseModel):
 
 
 class TeamSelection(BaseModel):
-    drivers: list[str]
-    constructors: list[str]
+    drivers: list[str] = Field(max_length=5)
+    constructors: list[str] = Field(max_length=2)
+
+    @field_validator("drivers", "constructors")
+    @classmethod
+    def _unique(cls, ids: list[str]) -> list[str]:
+        if len(set(ids)) != len(ids):
+            raise ValueError("ids must be unique")
+        return ids
 
 
 class EvaluateRequest(Settings, TeamSelection):
@@ -45,7 +52,7 @@ class EvaluateRequest(Settings, TeamSelection):
 
 
 class OptimizeRequest(Settings):
-    budget: float
+    budget: float = Field(gt=0, le=200)
     currentTeam: TeamSelection | None = None
     freeTransfers: int = Field(0, ge=0, le=3)
-    maxTransfers: int | None = None
+    maxTransfers: int | None = Field(None, ge=0, le=7)

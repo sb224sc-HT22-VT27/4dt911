@@ -1,4 +1,5 @@
 import functools
+import logging
 from dataclasses import dataclass
  
 import pandas as pd
@@ -6,6 +7,8 @@ import pandas as pd
 from app.services.freeze import FANTASY, read_kaggle
 
 from app.services.prediction import KEY_ALIASES, _slugify
+
+log = logging.getLogger(__name__)
  
 # helpers.teams keys that differ from Kaggle constructorRef
 TEAM_ALIASES = {
@@ -58,7 +61,7 @@ def players() -> dict[str, Player]:
         key = KEY_ALIASES.get(_slugify(name), _slugify(name))
         m = match_driver(name)
         if m is None:
-            print(f"[data_store] no Kaggle match for driver '{name}'")
+            log.warning("no Kaggle match for driver '%s'", name)
         out[str(r["player_id"])] = Player(
             id=str(r["player_id"]), kind="driver", name=name, price=float(r["price_m"]),
             key=key, team_key=str(r["team_key"]),
@@ -79,7 +82,7 @@ def players() -> dict[str, Player]:
                 m = hit.iloc[0]
                 break
         if m is None:
-            print(f"[data_store] no Kaggle match for constructor '{key}'")
+            log.warning("no Kaggle match for constructor '%s'", key)
         out[str(r["player_id"])] = Player(
             id=str(r["player_id"]), kind="constructor", name=str(r["team_name"]),
             price=float(r["price_m"]), key=key, team_key=key,

@@ -63,7 +63,7 @@ export const PredictorModal: React.FC<{ onClose: () => void }> = ({ onClose }) =
 
         <section className="doc-section">
             <h3>Your settings</h3>
-            <p>The settings adjust the predictions to what you believe matters most. Each slider can move a player's points by up to ±30%.</p>
+            <p>The settings adjust the predictions to what you believe matters most. At 100%, Recent form and Track fit can each move a player's points by up to ±100% (a player rated 50 is not changed), and DNF penalty subtracts the expected points lost to a retirement.</p>
             <ul>
                 <li>
                     <strong>Recent form</strong> boosts drivers who finished well in their last 5 races and lowers those who

@@ -1,8 +1,7 @@
 // src/components/SidePanels/CompareRow.tsx
 import React from 'react';
+import { cssVar } from '../../theme/palettes';
 
-export const COLOR_A = '#3987e5';
-export const COLOR_B = '#d95926';
 
 interface CompareRowProps {
     label: string;
@@ -23,13 +22,19 @@ export const CompareRow: React.FC<CompareRowProps> = ({ label, a, b, format }) =
     return (
         <div className="compare-row">
             <div className="compare-row-head">
-                <span className={share > 50 ? 'winner' : ''}>{format(Number(a.toFixed(2)))}</span>
+                <span className={share > 50 ? 'winner' : ''}>
+                    <i className="ab-tag">A</i>
+                    {format(Number(a.toFixed(2)))}
+                </span>
                 <span className="compare-label">{label}</span>
-                <span className={share < 50 ? 'winner' : ''}>{format(Number(b.toFixed(2)))}</span>
+                <span className={share < 50 ? 'winner' : ''}>
+                    {format(Number(b.toFixed(2)))}
+                    <i className="ab-tag">B</i>
+                </span>
             </div>
             <div className="compare-track">
-                <span style={{ width: `${share}%`, backgroundColor: COLOR_A }} />
-                <span style={{ width: `${100 - share}%`, backgroundColor: COLOR_B }} />
+                <span style={{ width: `${share}%`, backgroundColor: cssVar('compare-a') }} />
+                <span style={{ width: `${100 - share}%`, backgroundColor: cssVar('compare-b') }} />
             </div>
         </div>
     );
