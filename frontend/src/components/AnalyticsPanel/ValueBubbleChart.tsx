@@ -102,8 +102,15 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
         return { k, x2: x(endX), y2: y(endX * k) };
     });
 
-    // Top 5 by the backend's points per €M among the shown players
-    const topValue = new Set(byValue.slice(0, 5).map((i) => i.id));
+    // Best points per €M (from the backend): top 5 drivers and top 2 constructors among the shown players
+    const topValue = new Set(
+        [
+            ...byValue.filter((i) => i.kind === 'driver').slice(0, 5),
+            ...byValue.filter((i) => i.kind === 'constructor').slice(0, 2),
+        ].map((i) => i.id)
+    );
+    const valueLegend =
+        filter === 'driver' ? 'top 5 drivers' : filter === 'constructor' ? 'top 2 constructors' : 'top 5 drivers + top 2 constructors';
 
     // Label team + top value picks; skip a label that would overlap one already placed
     const priority = (id: string) =>
@@ -172,7 +179,7 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
                     title="Click = select · ⌘/Ctrl-click = compare · double-click = add · bubble size = ownership"
                 >
                     <span className="legend-dot team" /> your team <span className="legend-dot" /> others{' '}
-                    <span className="legend-stripes" /> constructor <span className="value-star">★</span> top 5 points per €M
+                    <span className="legend-stripes" /> constructor <span className="value-star">★</span> {valueLegend} by points per €M
                 </span>
             </div>
 

@@ -56,7 +56,7 @@ const STEPS: Step[] = [
     {
         target: '.panel-helper',
         title: 'Value finder',
-        text: 'Every player by price and points. Up and to the left is good value, a ★ inside a bubble marks the top 5 by points per €M, the dashed lines mark points per €1M. Your players have their own colour (blue by default), striped ones are constructors and bigger bubbles are more owned. Switch between predicted points and points scored so far this season.',
+        text: 'Every player by price and points. Up and to the left is good value, a ★ inside a bubble marks the best value by points per €M (top 5 drivers and top 2 constructors), the dashed lines mark points per €1M. Your players have their own colour (blue by default), striped ones are constructors and bigger bubbles are more owned. Switch between predicted points and points scored so far this season.',
         tryIt: 'Click a bubble to select a player everywhere, Ctrl/⌘-click to compare, double-click to add.',
         click: '.analytics-tabs button:first-child',
     },
