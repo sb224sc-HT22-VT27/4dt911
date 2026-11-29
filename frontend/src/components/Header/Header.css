@@ -48,7 +48,7 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--accent);
-    border: 1px solid rgba(45, 212, 191, 0.35);
+    border: 1px solid color-mix(in srgb, var(--c-accent) 35%, transparent);
     padding: 1px 7px;
     border-radius: 999px;
 }

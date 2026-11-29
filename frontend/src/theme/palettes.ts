@@ -8,7 +8,8 @@ export type ColorMode = 'default' | 'protanopia' | 'deuteranopia' | 'tritanopia'
 export type PlannerToken = `planner-${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 
 export type TokenName =
-  | 'accent' // brand/UI accent (teal); also "points" chip base
+  | 'accent' // brand/UI accent (buttons, active toggles, budget); teal by default
+  | 'accent-2' // second colour of the brand / Optimize gradient
   | 'danger' // budget over, errors
   | 'compare-a' // selected player / comparison side A (bars, rings, row outlines), never the same as 'team'
   | 'compare-b' // comparison side B
@@ -60,6 +61,7 @@ export const COLOR_MODES: { id: ColorMode; label: string; description: string }[
 
 const DEFAULT: Palette = {
   accent: '#2dd4bf',
+  'accent-2': '#0ea5e9',
   danger: '#f43f5e',
   'compare-a': '#e879f9',
   'compare-b': '#d95926',
@@ -96,6 +98,8 @@ const DEFAULT: Palette = {
 // Okabe-Ito based: blue/orange axis, no red/green distinctions.
 const RED_GREEN_BLIND: Palette = {
   ...DEFAULT,
+  accent: '#8fa8ff',
+  'accent-2': '#5b7cfa',
   danger: '#e8702a',
   'compare-a': '#f5f5f5',
   'compare-b': '#e8702a',
@@ -105,18 +109,33 @@ const RED_GREEN_BLIND: Palette = {
   negative: '#e8702a',
   'negative-soft': '#f08a4b',
   podium: '#f0e442',
-  points: '#2dd4bf',
+  points: '#8fa8ff',
   dnf: '#e8702a',
   drs: '#cc79a7',
   'drs-soft': '#e8b4d0',
+  'risk-floor': '#3781ae',
+  'risk-middle': '#56b4e9',
+  'risk-ceiling': '#b8e3fa',
   dist: '#56b4e9',
   replace: '#56b4e9',
+  'planner-0': '#00324a',
+  'planner-1': '#00405d',
+  'planner-2': '#004e70',
+  'planner-3': '#005c85',
+  'planner-4': '#006b9a',
+  'planner-5': '#3c9cd0',
+  'planner-6': '#5dafde',
+  'planner-7': '#7fc1e8',
+  'planner-8': '#9fd2f3',
+  'planner-9': '#bee4fd',
 };
 
 // Tritan confusions are blue/green and yellow/violet: use the red/cyan axis plus lightness.
 const TRITAN: Palette = {
   ...DEFAULT,
-  danger: '#f43f5e',
+  accent: '#ff9ec0',
+  'accent-2': '#f472b6',
+  danger: '#ff7a59',
   'compare-a': '#c084fc',
   'compare-b': '#f0506e',
   team: '#22d3ee',
@@ -124,16 +143,31 @@ const TRITAN: Palette = {
   positive: '#22d3ee',
   negative: '#f43f5e',
   podium: '#fde047',
-  points: '#2dd4bf',
+  points: '#ff9ec0',
   drs: '#f5f5f5',
   'drs-soft': '#d4d4d8',
+  'risk-floor': '#107c8d',
+  'risk-middle': '#22d3ee',
+  'risk-ceiling': '#b5f6fc',
   dist: '#22d3ee',
   replace: '#22d3ee',
+  'planner-0': '#003743',
+  'planner-1': '#004554',
+  'planner-2': '#005466',
+  'planner-3': '#006479',
+  'planner-4': '#00748c',
+  'planner-5': '#00a7c1',
+  'planner-6': '#1eb8d0',
+  'planner-7': '#60c9dc',
+  'planner-8': '#8ad9e9',
+  'planner-9': '#b0e9f5',
 };
 
 // Achromatopsia: greys only; roles separated by lightness (OKLab L ~ 0.97 / 0.75 / 0.58 / 0.51).
 const MONOCHROME: Palette = {
   ...DEFAULT,
+  accent: '#d0dae5',
+  'accent-2': '#8b98a9',
   danger: '#f1f5f9',
   'compare-a': '#c8d2dc',
   'compare-b': '#6b7b8e',

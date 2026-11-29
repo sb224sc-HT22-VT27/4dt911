@@ -561,7 +561,7 @@
     width: 100%;
     border: none;
     border-radius: 8px;
-    background: linear-gradient(135deg, var(--accent), #0ea5e9);
+    background: linear-gradient(135deg, var(--accent), var(--c-accent-2));
     color: #041014;
     font-size: 0.72rem;
     font-weight: 900;

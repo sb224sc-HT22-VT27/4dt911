@@ -41,7 +41,7 @@ html {
   width: 6px;
   height: 22px;
   border-radius: 3px;
-  background: linear-gradient(180deg, var(--accent), #0ea5e9);
+  background: linear-gradient(180deg, var(--accent), var(--c-accent-2));
 }
 
 .brand h1 {

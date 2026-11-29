@@ -294,3 +294,10 @@ default risk-floor/middle 9.5; protanopia risk-floor/middle 9.9; deuteranopia gr
    - risk tiles and planner cells: keep their text labels/numbers.
 6. Mode-specific CSS (optional) via `[data-color-mode='monochrome']` for patterns; avoid relying on it for correctness.
 7. Re-run `node src/theme/check-palettes.mjs` after any palette change; add new tokens to `TokenName`, all palettes and, if they are pair-critical, to `PAIRS`.
+
+## Update: every coloured element follows the mode
+
+The UI accent (buttons, active toggles, budget, race tag), the brand/Optimize gradient (`accent-2`),
+the risk ramp and the race-planner ramp now have their own colours in every mode (before, some modes
+reused the default teal/blue). Only neutral greys (text, borders, panels, `others`, `grid-average`)
+stay the same. Planner ramps keep white text on steps 0-4 and dark text on steps 5-9 with contrast >= 4.6.
