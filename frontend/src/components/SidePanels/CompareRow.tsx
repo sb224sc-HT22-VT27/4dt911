@@ -8,6 +8,7 @@ interface CompareRowProps {
     a: number;
     b: number;
     format: (v: number) => string;
+    hint?: string; // what the stat means, shown on hover
 }
 
 // Bar share for A: 50% when equal, leaning towards the larger value
@@ -17,7 +18,7 @@ const shareA = (a: number, b: number) => {
     return a > b ? 50 + 45 * gap : 50 - 45 * gap;
 };
 
-export const CompareRow: React.FC<CompareRowProps> = ({ label, a, b, format }) => {
+export const CompareRow: React.FC<CompareRowProps> = ({ label, a, b, format, hint }) => {
     const share = shareA(a, b);
     return (
         <div className="compare-row">
@@ -26,7 +27,9 @@ export const CompareRow: React.FC<CompareRowProps> = ({ label, a, b, format }) =
                     <i className="ab-tag">A</i>
                     {format(Number(a.toFixed(2)))}
                 </span>
-                <span className="compare-label">{label}</span>
+                <span className={`compare-label ${hint ? 'has-hint' : ''}`} title={hint}>
+                    {label}
+                </span>
                 <span className={share < 50 ? 'winner' : ''}>
                     {format(Number(b.toFixed(2)))}
                     <i className="ab-tag">B</i>

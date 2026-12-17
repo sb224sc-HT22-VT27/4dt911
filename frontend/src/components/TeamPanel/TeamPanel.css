@@ -579,7 +579,7 @@
 }
 
 .transfer-note {
-    margin: 0 1rem;
+    margin: 0 1rem 0.4rem;
     font-size: 0.74rem;
     color: var(--dim);
 }
@@ -666,7 +666,7 @@
 
 .transfer-summary {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
     padding: 0.5rem 1rem;
 }
@@ -776,4 +776,155 @@
     .team-row-price {
         font-size: 0.66rem;
     }
+}
+
+/* Title row: My Team, the latest point change and the transfers button */
+.team-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.team-head .side-title {
+    margin: 0;
+}
+
+.team-head-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.points-change {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--panel-3);
+    color: var(--muted);
+}
+
+.points-change.up {
+    color: var(--c-positive);
+}
+
+.points-change.down {
+    color: var(--c-negative);
+}
+
+.transfers-btn {
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.transfers-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.transfers-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* Lock: faint until used, so the rows stay calm */
+.row-lock-btn {
+    width: 18px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 0.68rem;
+    opacity: 0.3;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.team-row:hover .row-lock-btn,
+.row-lock-btn:focus-visible {
+    opacity: 0.75;
+}
+
+.row-lock-btn.active {
+    opacity: 1;
+}
+
+.team-row.is-locked .team-row-name {
+    font-weight: 800;
+}
+
+/* Shown after applying transfers */
+.save-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.save-prompt span {
+    flex: 1 1 100%;
+}
+
+.save-prompt button {
+    border: 1px solid var(--border-strong);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.save-prompt button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.save-prompt .dismiss {
+    margin-left: auto;
+    border: none;
+    background: none;
+    color: var(--dim);
+}
+
+/* Transfers popup: team points before and after, big at the top */
+.transfer-points {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0.75rem 1rem 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border-strong);
+}
+
+.transfer-points span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.transfer-points strong {
+    font-size: 1.4rem;
+    white-space: nowrap;
 }

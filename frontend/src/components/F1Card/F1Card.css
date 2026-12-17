@@ -349,3 +349,10 @@
         display: none;
     }
 }
+
+.info-hint {
+    display: block;
+    margin: -3px 0 2px;
+    font-size: 0.7rem;
+    color: var(--muted);
+}

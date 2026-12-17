@@ -26,6 +26,7 @@ import {
   fetchStats,
   fetchTeammates,
   fetchUpcomingRaces,
+  fetchUpgrades,
   GRID_AVERAGE_ID,
   optimizeTeam,
   toCards,
@@ -41,7 +42,6 @@ import {
   type Horizon,
   type ItemKind,
   type OptimizeResult,
-  type OptimizerMode,
   type PlayerLink,
   type Params,
   type PlayerStats,
@@ -52,6 +52,8 @@ import {
   type TransferPlans,
   type TeammateStats,
   type TeamEvaluation,
+  type TeamVersion,
+  type Upgrade,
 } from './types/f1';
 
 const ids = (list: (string | null)[]) => list.filter(Boolean) as string[];
@@ -115,7 +117,14 @@ function App() {
   const [horizon, setHorizon] = useState<Horizon>(1);
   const [slots, setSlots] = useState<(SavedTeam | null)[]>(loadSlots);
   const [slotEvaluations, setSlotEvaluations] = useState<(TeamEvaluation | null)[]>([null, null, null]);
-  const [optimizerMode, setOptimizerMode] = useState<OptimizerMode>('best');
+  const [lockedIds, setLockedIds] = useState<string[]>([]);
+  const [upgrades, setUpgrades] = useState<Upgrade[]>([]);
+  // The team's points before the last edit, to show +/− after every change
+  const [teamChange, setTeamChange] = useState<TeamEvaluation | null>(null);
+  const lastEval = useRef<{ teamKey: string; settingsKey: string; evaluation: TeamEvaluation } | null>(null);
+  const [savePrompt, setSavePrompt] = useState(false);
+  const [history, setHistory] = useState<TeamVersion[]>([]);
+  const [historyEvaluations, setHistoryEvaluations] = useState<(TeamEvaluation | null)[]>([]);
   const [freeTransfers, setFreeTransfers] = useState(2);
   const [transfersOpen, setTransfersOpen] = useState(false);
   const [transferPlans, setTransferPlans] = useState<TransferPlans | null>(null);
@@ -252,6 +261,9 @@ function App() {
       ? compareId
       : (defaultCompare?.id ?? null);
   const remainingBudget = Number((budget - team.reduce((sum, i) => sum + i.price, 0)).toFixed(1));
+  // Locks only count for players still in the team
+  const activeLocks = lockedIds.filter((id) => team.some((i) => i.id === id));
+  const lockKey = activeLocks.join(',');
 
   // Replace mode ends by itself when the player going out is no longer in that slot
   const slotIds = replace?.kind === 'driver' ? driverIds : constructorIds;
@@ -291,6 +303,7 @@ function App() {
     onHover: setHoverId,
   };
   const race = races.find((r) => r.round === round);
+  const players = new Map(everyone.map((p) => [p.id, p]));
 
   // The team with the candidate swapped in, DRS stays on the slot when a driver replaces the DRS driver
   const swapIn = (list: (string | null)[]) => list.map((id) => (id === replacing?.outId ? candidate!.id : id));
@@ -300,6 +313,9 @@ function App() {
   const newTeam = candidate ? [...newDriverIds, ...newConstructorIds].map((id) => everyone.find((i) => i.id === id)).filter(Boolean) as CardItem[] : team;
   const candidateKey = candidate ? JSON.stringify([newDriverIds, newConstructorIds, newDrsId, rounds, params]) : '';
   const newEvaluation = candidate && candidateEval?.key === candidateKey ? candidateEval.evaluation : null;
+  // +/− for the chosen risk: the swap being tried, otherwise the last edit
+  const [changeTo, changeFrom] = candidate ? [newEvaluation, evaluation] : [evaluation, teamChange];
+  const pointsChange = changeTo && changeFrom ? Number((changeTo[params.risk] - changeFrom[params.risk]).toFixed(1)) : null;
 
   useEffect(() => {
     if (!candidateKey) return;
@@ -315,6 +331,8 @@ function App() {
 
   const confirmSwap = () => {
     if (!replacing || !candidate) return;
+    remember('before swap');
+    dropLocks((id) => id !== replacing.outId);
     setSlot(replacing.kind, replacing.slot, candidate.id);
     setDrsId(newDrsId);
     setSelectedId(candidate.id);
@@ -335,13 +353,49 @@ function App() {
   useEffect(() => {
     if (!rounds.length || !dataVersion) return;
     let active = true;
+    const teamKey = JSON.stringify([driverIds, constructorIds, drsId]);
+    const settingsKey = JSON.stringify([rounds, params, dataVersion]);
     evaluateTeam(ids(driverIds), ids(constructorIds), drsId, rounds, params)
-      .then((e) => active && setEvaluation(e))
+      .then((e) => {
+        if (!active) return;
+        // Keep the old points when only the team changed (not the settings) and the old team wasn't empty
+        const prev = lastEval.current;
+        const changed = prev && prev.settingsKey === settingsKey && prev.teamKey !== teamKey && prev.evaluation.cost > 0;
+        setTeamChange(changed ? prev.evaluation : null);
+        lastEval.current = { teamKey, settingsKey, evaluation: e };
+        setEvaluation(e);
+      })
       .catch(fail);
     return () => {
       active = false;
     };
   }, [driverIds, constructorIds, drsId, rounds, params, dataVersion]);
+
+  // Single swaps that add points and fit the budget (from the backend)
+  useEffect(() => {
+    if (!rounds.length || !dataVersion) return;
+    let active = true;
+    fetchUpgrades(ids(driverIds), ids(constructorIds), drsId, budget, rounds, params)
+      .then((u) => active && setUpgrades(u))
+      .catch(() => active && setUpgrades([]));
+    return () => {
+      active = false;
+    };
+  }, [driverIds, constructorIds, drsId, budget, rounds, params, dataVersion]);
+
+  // Points for the earlier versions of the team with the current settings
+  useEffect(() => {
+    if (!rounds.length || !dataVersion) return;
+    let active = true;
+    Promise.all(
+      history.map((v) =>
+        evaluateTeam(ids(v.team.drivers), ids(v.team.constructors), v.team.drs, rounds, params).catch(() => null)
+      )
+    ).then((e) => active && setHistoryEvaluations(e));
+    return () => {
+      active = false;
+    };
+  }, [history, rounds, params, dataVersion]);
 
   // Points for the saved teams with the current settings
   useEffect(() => {
@@ -361,6 +415,7 @@ function App() {
   const activeSlot = slots.findIndex((s) => s && JSON.stringify([s.drivers, s.constructors, s.drs]) === currentTeamKey);
 
   const saveSlot = (slot: number) => {
+    setSavePrompt(false);
     const next = slots.map((s, i) => (i === slot ? { drivers: driverIds, constructors: constructorIds, drs: drsId } : s));
     setSlots(next);
     try {
@@ -370,15 +425,41 @@ function App() {
     }
   };
 
-  const loadSlot = (slot: number) => {
-    const saved = slots[slot];
-    if (!saved) return;
+  // Keep the current team as an earlier version before a bigger change (optimize, transfers, swap, load, clear)
+  const remember = (reason: string) => {
+    if (!team.length) return;
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    const version = { team: { drivers: driverIds, constructors: constructorIds, drs: drsId }, label: `${time} ${reason}` };
+    setHistory((prev) =>
+      prev[0] && JSON.stringify(prev[0].team) === JSON.stringify(version.team) ? prev : [version, ...prev].slice(0, 8)
+    );
+  };
+
+  // Locks belong to the players in the team, so a player who leaves loses the lock
+  const dropLocks = (keep: (id: string) => boolean) => setLockedIds((prev) => prev.filter(keep));
+
+  const loadTeam = (saved: SavedTeam) => {
     // Players that are no longer selectable leave an empty slot
     const known = new Set([...allDrivers, ...allConstructors].map((i) => i.id));
     const keep = (id: string | null) => (id && known.has(id) ? id : null);
+    dropLocks((id) => [...saved.drivers, ...saved.constructors].includes(id));
     setDriverIds(saved.drivers.map(keep));
     setConstructorIds(saved.constructors.map(keep));
     setDrsId(keep(saved.drs));
+  };
+
+  const loadSlot = (slot: number) => {
+    const saved = slots[slot];
+    if (!saved) return;
+    remember(`before loading Team ${slot + 1}`);
+    loadTeam(saved);
+  };
+
+  const restoreVersion = (index: number) => {
+    const version = history[index];
+    if (!version) return;
+    remember('before restore');
+    loadTeam(version.team);
   };
 
   const deleteSlot = (slot: number) => {
@@ -392,6 +473,8 @@ function App() {
   };
 
   const clearTeam = () => {
+    remember('before clear');
+    setLockedIds([]);
     setDriverIds(EMPTY_DRIVERS);
     setConstructorIds(EMPTY_CONSTRUCTORS);
     setDrsId(null);
@@ -399,17 +482,14 @@ function App() {
 
   const optimize = async (): Promise<string> => {
     try {
-      if (optimizerMode === 'transfers') {
-        setTransfersOpen(true);
-        return '';
-      }
-      const result = await optimizeTeam(budget, rounds, params);
+      const result = await optimizeTeam(budget, rounds, params, activeLocks);
+      remember('before optimize');
       setDriverIds(result.drivers);
       setConstructorIds(result.constructors);
       setDrsId(result.drs);
       return `Optimized for ${RISK_LABELS[params.risk].toLowerCase()}: ${result.points} pts`;
     } catch {
-      return `No team fits under €${budget}M`;
+      return activeLocks.length ? `No team fits under €${budget}M with the locked players` : `No team fits under €${budget}M`;
     }
   };
 
@@ -431,7 +511,10 @@ function App() {
     setDriverIds(swap(driverIds, 'driver'));
     setConstructorIds(swap(constructorIds, 'constructor'));
     setDrsId(result.drs);
+    dropLocks((id) => !(result.transfers ?? []).some((t) => t.out === id));
     setTransfersOpen(false);
+    remember('before transfers');
+    setSavePrompt(true);
   };
 
   // While the transfers popup is open: the best plan with extra transfers (−10 each)
@@ -443,14 +526,26 @@ function App() {
       currentTeam: { drivers: ids(driverIds), constructors: ids(constructorIds) },
       freeTransfers,
     };
+    const locked = lockKey ? lockKey.split(',') : [];
     Promise.all([
-      optimizeTeam(budget, rounds, params, settings).catch(() => null),
-      optimizeTeam(budget, rounds, params, { ...settings, maxTransfers: freeTransfers }).catch(() => null),
+      optimizeTeam(budget, rounds, params, locked, settings).catch(() => null),
+      optimizeTeam(budget, rounds, params, locked, { ...settings, maxTransfers: freeTransfers }).catch(() => null),
     ]).then(([best, freeOnly]) => active && setTransferPlans({ free: freeTransfers, best, freeOnly }));
     return () => {
       active = false;
     };
-  }, [transfersOpen, freeTransfers, driverIds, constructorIds, rounds, params, budget]);
+  }, [transfersOpen, freeTransfers, driverIds, constructorIds, rounds, params, budget, lockKey]);
+
+  const toggleLock = (id: string) =>
+    setLockedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  // Try a suggested upgrade: opens replace mode with the new player already picked
+  const tryUpgrade = (u: Upgrade) => {
+    const slot = (u.kind === 'driver' ? driverIds : constructorIds).indexOf(u.out);
+    if (slot < 0) return;
+    setReplace({ kind: u.kind, slot, outId: u.out, candidateId: u.in });
+    setSelectedId(u.out);
+  };
 
   const setSlot = (kind: CardItem['kind'], slot: number, id: string | null) => {
     const setter = kind === 'driver' ? setDriverIds : setConstructorIds;
@@ -458,6 +553,7 @@ function App() {
   };
 
   const removeFromTeam = (id: string) => {
+    dropLocks((x) => x !== id);
     setDriverIds((prev) => prev.map((d) => (d === id ? null : d)));
     setConstructorIds((prev) => prev.map((c) => (c === id ? null : c)));
     setDrsId((prev) => (prev === id ? null : prev));
@@ -552,18 +648,59 @@ function App() {
               evaluations={slotEvaluations}
               activeSlot={activeSlot >= 0 ? activeSlot : null}
               risk={params.risk}
+              history={history}
+              historyEvaluations={historyEvaluations}
+              current={evaluation}
               onSave={saveSlot}
               onLoad={loadSlot}
               onDelete={deleteSlot}
+              onRestore={restoreVersion}
             />
           </section>
           <section className="panel panel-team">
             <TeamPanel
               budgetRow={
-                <div className="team-budget-row">
-                  <BudgetPill totalBudget={budget} remainingBudget={remainingBudget} onBudgetChange={setBudget} />
-                  <button type="button" className="clear-team-btn" onClick={clearTeam}>
-                    Clear team
+                <>
+                  <div className="team-budget-row">
+                    <BudgetPill totalBudget={budget} remainingBudget={remainingBudget} onBudgetChange={setBudget} />
+                    <button type="button" className="clear-team-btn" onClick={clearTeam}>
+                      Clear team
+                    </button>
+                  </div>
+                  {savePrompt && (
+                    <div className="save-prompt">
+                      <span>Transfers applied. Save as</span>
+                      {slots.map((s, i) => (
+                        <button key={i} type="button" onClick={() => saveSlot(i)} title={s ? 'Replaces the team saved here' : 'Empty slot'}>
+                          Team {i + 1}
+                        </button>
+                      ))}
+                      <button type="button" className="dismiss" onClick={() => setSavePrompt(false)} aria-label="Not now">
+                        ✕
+                      </button>
+                    </div>
+                  )}
+                </>
+              }
+              headerExtra={
+                <div className="team-head-actions">
+                  {pointsChange !== null && (
+                    <span
+                      className={`points-change ${pointsChange > 0 ? 'up' : pointsChange < 0 ? 'down' : ''}`}
+                      title={candidate ? 'Points change with the swap you are trying' : 'Points change since your last edit'}
+                    >
+                      {pointsChange > 0 ? '+' : pointsChange < 0 ? '−' : '±'}
+                      {Math.abs(pointsChange)} pts
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="transfers-btn"
+                    onClick={() => setTransfersOpen(true)}
+                    disabled={!team.length}
+                    title="Suggest the best transfers for this team"
+                  >
+                    ⇄ Transfers
                   </button>
                 </div>
               }
@@ -574,6 +711,7 @@ function App() {
               remainingBudget={remainingBudget}
               params={params}
               drsId={drsId}
+              lockedIds={new Set(activeLocks)}
               link={link}
               replacingOutId={replacing?.outId ?? null}
               candidate={candidate ?? null}
@@ -582,6 +720,7 @@ function App() {
                 setSelectedId(outId);
               }}
               onToggleDrs={(id) => setDrsId((prev) => (prev === id ? null : id))}
+              onToggleLock={toggleLock}
               onSelect={(kind, slot, item) => setSlot(kind, slot, item.id)}
               onRemove={removeFromTeam}
             />
@@ -591,10 +730,9 @@ function App() {
               params={params}
               trackType={race.trackType}
               horizon={horizon}
-              optimizerMode={optimizerMode}
+              lockedCount={activeLocks.length}
               onChange={(p) => { endReplace(); setParams(p); }}
               onHorizonChange={(h) => { endReplace(); setHorizon(h); }}
-              onModeChange={setOptimizerMode}
               onOptimize={optimize}
             />
           </section>
@@ -614,6 +752,23 @@ function App() {
                   </>
                 )}
               </span>
+              {upgrades.some((u) => u.out === replacing.outId) && (
+                <span className="replace-upgrades" title="Players that add points and fit your budget">
+                  Upgrades:
+                  {upgrades
+                    .filter((u) => u.out === replacing.outId)
+                    .map((u) => (
+                      <button
+                        key={u.in}
+                        type="button"
+                        className={`upgrade-chip ${candidate?.id === u.in ? 'active' : ''}`}
+                        onClick={() => setReplace({ ...replacing, candidateId: u.in })}
+                      >
+                        {players.get(u.in)?.code ?? u.in} <b>+{u.gain}</b>
+                      </button>
+                    ))}
+                </span>
+              )}
               <button type="button" className="replace-btn" onClick={() => setReplaceListOpen(true)}>
                 Pick from list
               </button>
@@ -681,10 +836,13 @@ function App() {
             <TeamSummary
               team={newTeam}
               evaluation={newEvaluation ?? evaluation}
-              baseEvaluation={candidate && newEvaluation ? evaluation : null}
+              baseEvaluation={candidate ? (newEvaluation ? evaluation : null) : teamChange}
               swapping={!!candidate}
               risk={params.risk}
+              upgrades={upgrades}
+              players={players}
               onConfirm={confirmSwap}
+              onUpgrade={tryUpgrade}
             />
           </section>
         </div>
@@ -713,8 +871,9 @@ function App() {
         <TransfersModal
           freeTransfers={freeTransfers}
           plans={transferPlans}
-          players={new Map([...allDrivers, ...allConstructors].map((p) => [p.id, p]))}
+          players={players}
           risk={params.risk}
+          lockedNames={activeLocks.map((id) => players.get(id)?.name ?? id)}
           onFreeTransfersChange={setFreeTransfers}
           onApply={applyTransfers}
           onClose={() => setTransfersOpen(false)}

@@ -7,6 +7,7 @@ import './TeamPanel.css';
 
 interface TeamPanelProps {
     budgetRow: React.ReactNode; // budget pill + clear button, shown under the title
+    headerExtra: React.ReactNode; // point change + transfers button, next to the title
     drivers: (CardItem | null)[];
     constructors: (CardItem | null)[];
     allDrivers: CardItem[];
@@ -14,11 +15,13 @@ interface TeamPanelProps {
     remainingBudget: number;
     params: Params;
     drsId: string | null;
+    lockedIds: Set<string>;
     link: PlayerLink;
     replacingOutId: string | null;
     candidate: CardItem | null;
     onReplace: (kind: ItemKind, slot: number, outId: string) => void;
     onToggleDrs: (id: string) => void;
+    onToggleLock: (id: string) => void;
     onSelect: (kind: ItemKind, slot: number, item: CardItem) => void;
     onRemove: (id: string) => void;
 }
@@ -31,6 +34,7 @@ const shortName = (item: CardItem) => {
 
 export const TeamPanel: React.FC<TeamPanelProps> = ({
     budgetRow,
+    headerExtra,
     drivers,
     constructors,
     allDrivers,
@@ -38,11 +42,13 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
     remainingBudget,
     params,
     drsId,
+    lockedIds,
     link,
     replacingOutId,
     candidate,
     onReplace,
     onToggleDrs,
+    onToggleLock,
     onSelect,
     onRemove,
 }) => {
@@ -65,10 +71,11 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
             );
         }
         const isDrs = item.id === drsId;
+        const isLocked = lockedIds.has(item.id);
         return (
             <div
                 key={item.id}
-                className={`team-row ${kind === 'constructor' ? 'team-row-constructor' : ''} ${linkClass(link, item.id)} ${isDrs ? 'is-drs' : ''} ${item.id === replacingOutId ? 'is-replacing' : ''}`}
+                className={`team-row ${kind === 'constructor' ? 'team-row-constructor' : ''} ${linkClass(link, item.id)} ${isDrs ? 'is-drs' : ''} ${item.id === replacingOutId ? 'is-replacing' : ''} ${isLocked ? 'is-locked' : ''}`}
                 onClick={(e) => link.onPick(item.id, e)}
                 onMouseEnter={() => link.onHover(item.id)}
                 onMouseLeave={() => link.onHover(null)}
@@ -107,6 +114,18 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
                 )}
                 <button
                     type="button"
+                    className={`row-lock-btn ${isLocked ? 'active' : ''}`}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleLock(item.id);
+                    }}
+                    title={isLocked ? 'Unlock: the optimizer and transfers may swap this player' : 'Lock: the optimizer and transfers keep this player'}
+                    aria-label={isLocked ? 'Unlock' : 'Lock'}
+                >
+                    {isLocked ? '🔒' : '🔓'}
+                </button>
+                <button
+                    type="button"
                     className="row-replace-btn"
                     onClick={(e) => {
                         e.stopPropagation();
@@ -134,7 +153,10 @@ export const TeamPanel: React.FC<TeamPanelProps> = ({
 
     return (
         <div className="team-workspace">
-            <h3 className="side-title">My Team</h3>
+            <div className="team-head">
+                <h3 className="side-title">My Team</h3>
+                {headerExtra}
+            </div>
             {budgetRow}
             <div className="team-rows">
                 <span className="team-group-label">Drivers</span>

@@ -4,7 +4,7 @@ import { CompareRow } from './CompareRow';
 import { cssVar } from '../../theme/palettes';
 import { TeammatesView } from './TeammatesView';
 import { GRID_AVERAGE_ID } from '../../api/fantasyApi';
-import type { CardItem, DriverInfo, PlayerStats, Race, TeammateStats } from '../../types/f1';
+import { RATING_HELP, RATING_SCALE, type CardItem, type DriverInfo, type PlayerStats, type Race, type TeammateStats } from '../../types/f1';
 import './SidePanels.css';
 
 interface ComparisonPanelProps {
@@ -24,7 +24,6 @@ interface ComparisonPanelProps {
 }
 
 type Mode = 'driver' | 'constructor' | 'teammates';
-type Tab = 'ratings' | 'f1' | 'fantasy';
 
 // Either a player card or the grid average (stats only, no fantasy numbers)
 type Side = Pick<CardItem, 'id' | 'name'> & Partial<CardItem>;
@@ -33,6 +32,7 @@ interface Metric {
     label: string;
     value: (d: Side) => number | null | undefined;
     format: (v: number) => string;
+    hint?: string;
 }
 
 const MODES: { id: Mode; label: string }[] = [
@@ -41,19 +41,32 @@ const MODES: { id: Mode; label: string }[] = [
     { id: 'teammates', label: 'Teammates' },
 ];
 
-const TABS: { id: Tab; label: string }[] = [
-    { id: 'ratings', label: 'Ratings' },
-    { id: 'f1', label: 'F1 stats' },
-    { id: 'fantasy', label: 'Fantasy' },
-];
+const rating = (label: string, key: keyof typeof RATING_HELP): Metric => ({
+    label: `${label} rating`,
+    value: (d) => d.ratings?.[key],
+    format: (v) => `${v}`,
+    hint: `${RATING_HELP[key]}. ${RATING_SCALE}`,
+});
 
 const RATING_METRICS: Metric[] = [
-    { label: 'Quali', value: (d) => d.ratings?.quali, format: (v) => `${v}` },
-    { label: 'Race', value: (d) => d.ratings?.race, format: (v) => `${v}` },
-    { label: 'Form', value: (d) => d.ratings?.form, format: (v) => `${v}` },
-    { label: 'Reliability', value: (d) => d.ratings?.reliability, format: (v) => `${v}` },
-    { label: 'Overtaking', value: (d) => d.ratings?.overtaking, format: (v) => `${v}` },
-    { label: 'Track fit', value: (d) => d.ratings?.trackFit, format: (v) => `${v}` },
+    rating('Quali', 'quali'),
+    rating('Race', 'race'),
+    rating('Form', 'form'),
+    rating('Reliability', 'reliability'),
+    rating('Overtaking', 'overtaking'),
+    rating('Track fit', 'trackFit'),
+];
+
+// Shown by default; the rest is behind "All stats"
+const KEY_STATS = [
+    'Expected pts (P50)',
+    'Price',
+    'Points per €M',
+    'Form rating',
+    'Quali rating',
+    'Race rating',
+    'Avg finish',
+    'Championship pts',
 ];
 
 const FANTASY_METRICS: Metric[] = [
@@ -94,7 +107,7 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
     race,
 }) => {
     const [mode, setMode] = useState<Mode>('driver');
-    const [tab, setTab] = useState<Tab>('ratings');
+    const [showAll, setShowAll] = useState(false);
     const [seenId, setSeenId] = useState(selectedId);
     const [pairId, setPairId] = useState('');
 
@@ -137,12 +150,16 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
         }
     };
 
+    const allMetrics = [...FANTASY_METRICS, ...RATING_METRICS, ...f1Metrics(race)];
+    const keyMetrics = KEY_STATS.map((label) => allMetrics.find((m) => m.label === label)!);
+    const otherMetrics = allMetrics.filter((m) => !KEY_STATS.includes(m.label));
+
     const renderRows = (metrics: Metric[]) =>
         metrics.map((m) => {
             const va = m.value(a);
             const vb = m.value(b);
             if (va == null || vb == null) return null;
-            return <CompareRow key={m.label} label={m.label} a={va} b={vb} format={m.format} />;
+            return <CompareRow key={m.label} label={m.label} a={va} b={vb} format={m.format} hint={m.hint} />;
         });
 
     return (
@@ -185,13 +202,9 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
                                 {grid && <option value={GRID_AVERAGE_ID}>Grid average</option>}
                             </select>
                         </div>
-                        <div className="segmented">
-                            {TABS.map((t) => (
-                                <button key={t.id} type="button" className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-                                    {t.label}
-                                </button>
-                            ))}
-                        </div>
+                        <button type="button" className="compare-more" onClick={() => setShowAll(!showAll)}>
+                            {showAll ? 'Key stats only' : 'All stats'}
+                        </button>
                     </>
                 )}
             </div>
@@ -200,14 +213,12 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
                 pair && <TeammatesView pair={pair} driverInfo={driverInfo} />
             ) : (
                 a &&
-                b &&
-                (tab === 'fantasy' && isGrid ? (
-                    <p className="compare-note">Fantasy numbers only exist per player. Pick a player to compare.</p>
-                ) : (
-                    <div className="compare-grid">
-                        {renderRows(tab === 'ratings' ? RATING_METRICS : tab === 'f1' ? f1Metrics(race) : FANTASY_METRICS)}
+                b && (
+                    <div className={`compare-grid ${showAll ? 'all' : ''}`}>
+                        {renderRows(showAll ? [...keyMetrics, ...otherMetrics] : keyMetrics)}
+                        {isGrid && <p className="compare-note">The grid average has no price or fantasy points.</p>}
                     </div>
-                ))
+                )
             )}
         </div>
     );

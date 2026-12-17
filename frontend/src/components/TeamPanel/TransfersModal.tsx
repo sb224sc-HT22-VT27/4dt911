@@ -15,6 +15,7 @@ interface TransfersModalProps {
     plans: TransferPlans | null;
     players: Map<string, CardItem>;
     risk: Risk;
+    lockedNames: string[];
     onFreeTransfersChange: (value: number) => void;
     onApply: (plan: OptimizeResult) => void;
     onClose: () => void;
@@ -44,6 +45,7 @@ export const TransfersModal: React.FC<TransfersModalProps> = ({
     plans,
     players,
     risk,
+    lockedNames,
     onFreeTransfersChange,
     onApply,
     onClose,
@@ -108,6 +110,13 @@ export const TransfersModal: React.FC<TransfersModalProps> = ({
                     <p className="transfers-empty">No team fits your budget with these settings.</p>
                 ) : (
                     <>
+                        <div className="transfer-points">
+                            <span>Team points ({RISK_LABELS[risk].toLowerCase()}, after penalty)</span>
+                            <strong>
+                                {shown?.currentPoints} <span className="move-arrow">→</span> {shown?.points}
+                            </strong>
+                        </div>
+
                         {advice && <p className={`transfer-advice ${plansDiffer ? 'extra' : ''}`}>{advice}</p>}
 
                         {plansDiffer && (
@@ -150,17 +159,14 @@ export const TransfersModal: React.FC<TransfersModalProps> = ({
                                     {shown?.penaltyPoints ? `−${shown.penaltyPoints}` : '0'} pts
                                 </strong>
                             </div>
-                            <div>
-                                <span>Team points</span>
-                                <strong>
-                                    {shown?.currentPoints} → {shown?.points}
-                                </strong>
-                            </div>
                         </div>
 
+                        {lockedNames.length > 0 && (
+                            <p className="transfer-note">Locked players are kept: {lockedNames.join(', ')}.</p>
+                        )}
                         <p className="transfer-note">
                             The −10s are only used to decide if extra transfers are worth it. After you apply, your team
-                            totals show the normal points without any penalty.
+                            totals show the normal points without any penalty, and you can save the new team.
                         </p>
                     </>
                 )}

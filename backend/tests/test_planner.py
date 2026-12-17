@@ -190,3 +190,70 @@ def test_optimize_never_worse_than_current(client, rounds, current):
 def test_optimize_without_current_team_has_no_transfer_keys(client, rounds):
     body = optimize(client, rounds, budget=100, freeTransfers=2).json()
     assert "transfers" not in body and "penaltyPoints" not in body
+
+
+# ---- locked players -------------------------------------------------------
+
+def test_optimize_keeps_locked_players(client, rounds):
+    r = rows(client, rounds=",".join(rounds[:2]))
+    worst_d = min((i for i, x in r.items() if x["kind"] == "driver"), key=lambda i: r[i]["expected"])
+    worst_c = min((i for i, x in r.items() if x["kind"] == "constructor"), key=lambda i: r[i]["expected"])
+    body = optimize(client, rounds, budget=150, locked=[worst_d, worst_c]).json()
+    assert worst_d in body["drivers"] and worst_c in body["constructors"]
+    free = optimize(client, rounds, budget=150).json()
+    assert body["points"] <= free["points"]
+
+
+def test_optimize_transfers_keep_locked(client, rounds, current):
+    locked = current["drivers"][:2]
+    body = optimize(client, rounds, budget=150, currentTeam=current, freeTransfers=3, locked=locked).json()
+    assert set(locked) <= set(body["drivers"])
+    assert all(t["out"] not in locked for t in body["transfers"])
+
+
+def test_optimize_locked_must_be_in_current_team(client, rounds, current):
+    r = rows(client, rounds=",".join(rounds[:2]))
+    outsider = next(i for i, x in r.items() if x["kind"] == "driver" and i not in current["drivers"])
+    res = optimize(client, rounds, budget=150, currentTeam=current, locked=[outsider])
+    assert res.status_code == 422
+
+
+def test_optimize_locked_unknown_or_too_many_422(client, rounds):
+    assert optimize(client, rounds, budget=150, locked=["nope"]).status_code == 422
+    r = rows(client, rounds=",".join(rounds[:2]))
+    cons = [i for i, x in r.items() if x["kind"] == "constructor"][:3]
+    assert optimize(client, rounds, budget=200, locked=cons).status_code == 422
+
+
+# ---- upgrades -------------------------------------------------------------
+
+def test_upgrades_add_points_and_fit_budget(client, rounds, current):
+    r = rows(client, rounds=",".join(rounds[:2]))
+    p = prices(client)
+    team = current["drivers"] + current["constructors"]
+    budget = sum(p[i] for i in team) + 3
+    res = client.post("/teams/upgrades", json=base(rounds, **current, budget=budget))
+    assert res.status_code == 200
+    ups = res.json()
+    assert [u["gain"] for u in ups] == sorted((u["gain"] for u in ups), reverse=True)
+    for u in ups:
+        assert set(u) == {"kind", "out", "in", "gain", "priceChange"}
+        assert u["out"] in team and u["in"] not in team
+        assert u["gain"] > 0
+        assert u["gain"] == pytest.approx(r[u["in"]]["expected"] - r[u["out"]]["expected"], abs=0.15)
+        assert p[u["in"]] - p[u["out"]] <= 3 + 1e-6
+    assert all(sum(u["out"] == o for u in ups) <= 3 for o in team)
+
+
+def test_upgrades_drs_counts_double(client, rounds, current):
+    drs = current["drivers"][0]
+    ups = client.post("/teams/upgrades", json=base(rounds, **current, drs=drs, budget=200)).json()
+    r = rows(client, rounds=",".join(rounds[:2]))
+    for u in ups:
+        if u["out"] == drs:
+            assert u["gain"] == pytest.approx(2 * (r[u["in"]]["expected"] - r[drs]["expected"]), abs=0.25)
+
+
+def test_upgrades_unknown_player_422(client, rounds):
+    res = client.post("/teams/upgrades", json=base(rounds, drivers=["nope"], constructors=[], budget=100))
+    assert res.status_code == 422

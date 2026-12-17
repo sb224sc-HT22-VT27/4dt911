@@ -27,20 +27,19 @@ const STEPS: Step[] = [
         tryIt: 'Switch Risk to Ceiling and watch every number update.',
     },
     {
-        target: '.settings-optimizer',
+        target: '.optimize-btn',
         title: 'Optimizer',
-        text: 'Best team builds the highest scoring team within your budget, including the best DRS Boost pick. Transfers keeps your current team and suggests the best swaps. Every transfer beyond your free ones costs 10 points.',
-        click: '.settings-optimizer .toggle button:first-child',
+        text: 'Optimize builds the highest scoring team within your budget, including the best DRS Boost pick. Hover any setting to see what it does in the line above the button.',
     },
     {
         target: '.panel-team',
         title: 'My Team',
-        text: '5 drivers and 2 constructors, one slim row each with the points for the risk you picked. Empty rows have a + to pick a player.',
+        text: '5 drivers and 2 constructors, one slim row each with the points for the risk you picked. Empty rows have a + to pick a player. After every change the +/− next to the title shows how your points changed. Transfers keeps your team and suggests the best swaps; every transfer beyond your free ones costs 10 points.',
     },
     {
         target: '.team-row',
         title: 'Player rows',
-        text: 'DRS gives a driver double points (one per team). ⇄ replaces the player: pick a new one from the chart, planner or list and every view shows the swap before you confirm. ✕ removes the player. Clicking a row shows that player in the Driver info panel on the right.',
+        text: 'DRS gives a driver double points (one per team). The lock keeps the player when you optimize or use transfers. ⇄ replaces the player: pick a new one from the chart, planner or list and every view shows the swap before you confirm. ✕ removes the player. Clicking a row shows that player in the Driver info panel on the right.',
         tryIt: 'Click a row and watch the Driver info panel change.',
     },
     {
@@ -70,18 +69,18 @@ const STEPS: Step[] = [
     {
         target: '.panel-comparison',
         title: 'Comparison',
-        text: 'Compare two drivers or two teams on ratings, F1 stats and fantasy numbers. Teammates shows how the two drivers of a team stack up head to head, and Grid average compares anyone with the whole grid.',
+        text: 'Compare two drivers or two teams on the key stats, All stats shows everything. Hover a stat name to see what it means. Teammates shows how the two drivers of a team stack up head to head, and Grid average compares anyone with the whole grid.',
         click: '.compare-header .segmented button:first-child',
     },
     {
         target: '.panel-saved',
         title: 'Saved teams',
-        text: 'Save up to 3 teams to try different ideas. Pick a slot in the list, it shows its points with the current settings, then Save, Load or Delete it.',
+        text: 'Save up to 3 teams to try different ideas. Pick a slot in the list, it shows its points with the current settings, then Save, Load or Delete it. History keeps your team from before each bigger change so you can compare and restore it.',
     },
     {
         target: '.panel-summary',
         title: 'Team info',
-        text: 'Your team total for floor, middle and ceiling, the spread of likely points, and who has the DRS Boost.',
+        text: 'Your team total for floor, middle and ceiling, the spread of likely points, who has the DRS Boost, and affordable upgrades: single swaps that add points and fit your budget. Click one to try it.',
     },
     {
         target: '.header-actions',

@@ -71,7 +71,8 @@ Prediction settings (query for GET, body fields for POST): `rounds` (1-10 upcomi
 | GET | `/stats/constructors` | `round` | same for constructors | 404, 422 |
 | GET | `/stats/teammates` | | teammate head-to-heads | |
 | POST | `/teams/evaluate` | settings + `drivers` (max 5), `constructors` (max 2), `drs` (optional) | `{cost, floor, expected, ceiling, drs}`, DRS driver counts double | 422, 503 |
-| POST | `/optimize` | settings + `budget` (>0, <=200), `currentTeam` (`{drivers, constructors}`), `freeTransfers` (0-3), `maxTransfers` (0-7 or null) | `{drivers, constructors, drs, points}`; with `currentTeam` also `currentPoints, penaltyPoints, transfers: [{kind, out, in}]` (10 points per transfer beyond the free ones) | 422, 503 |
+| POST | `/teams/upgrades` | evaluate body + `budget` (>0, <=200) | `[{kind, out, in, gain, priceChange}]`: single swaps that add points and fit the budget, best first, max 3 per team player (DRS stays on the slot) | 422, 503 |
+| POST | `/optimize` | settings + `budget` (>0, <=200), `currentTeam` (`{drivers, constructors}`), `freeTransfers` (0-3), `maxTransfers` (0-7 or null), `locked` (ids the result must keep, must be in `currentTeam` when given) | `{drivers, constructors, drs, points}`; with `currentTeam` also `currentPoints, penaltyPoints, transfers: [{kind, out, in}]` (10 points per transfer beyond the free ones) | 422, 503 |
 
 Error shapes:
 

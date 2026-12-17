@@ -1,6 +1,6 @@
 // src/components/Charts/HexChart.tsx
 import React from 'react';
-import { RATING_LABELS, type Ratings } from '../../types/f1';
+import { RATING_HELP, RATING_LABELS, type Ratings } from '../../types/f1';
 
 interface HexSeries {
     label: string;
@@ -40,6 +40,7 @@ export const HexChart: React.FC<HexChartProps> = ({ series }) => (
                     <g key={axis}>
                         <line x1={CENTER} y1={CENTER} x2={x} y2={y} className="hex-axis" />
                         <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" className="hex-label">
+                            <title>{RATING_HELP[axis]}</title>
                             {RATING_LABELS[axis]}
                         </text>
                     </g>

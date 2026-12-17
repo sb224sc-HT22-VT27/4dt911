@@ -263,9 +263,18 @@ header .race-select { justify-self: center; max-width: 100%; }
 }
 
 /* Short screens: drop the least important extras so the side columns fit without scrolling */
-@media (max-height: 680px) and (min-width: 1101px) {
-  .panel-saved .side-title {
+@media (max-height: 760px) and (min-width: 1101px) {
+  .panel-saved .side-title,
+  .info-panel .info-hint {
     display: none;
+  }
+
+  /* One line for the settings explanation, the full text is in the tooltip */
+  .setting-hint {
+    min-height: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 

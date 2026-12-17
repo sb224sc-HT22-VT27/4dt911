@@ -156,30 +156,37 @@ export const ValueBubbleChart: React.FC<ValueBubbleChartProps> = ({
     return (
         <div className="bubble-wrapper">
             <div className="ppm-toolbar">
-                <div className="ppm-kind-toggle">
-                    {(['predicted', 'season'] as Mode[]).map((m) => (
-                        <button
-                            key={m}
-                            type="button"
-                            className={mode === m ? 'active' : ''}
-                            onClick={() => setMode(m)}
-                        >
-                            {m === 'predicted' ? 'Predicted' : 'Season so far'}
-                        </button>
-                    ))}
+                <div className="ppm-group">
+                    <span className="ppm-group-label">Points</span>
+                    <div className="ppm-kind-toggle">
+                        {(['predicted', 'season'] as Mode[]).map((m) => (
+                            <button
+                                key={m}
+                                type="button"
+                                className={mode === m ? 'active' : ''}
+                                onClick={() => setMode(m)}
+                                title={m === 'predicted' ? 'Predicted points for the coming race(s)' : 'Fantasy points scored so far this season'}
+                            >
+                                {m === 'predicted' ? 'Predicted' : 'Season so far'}
+                            </button>
+                        ))}
+                    </div>
                 </div>
-                <div className="ppm-kind-toggle">
-                    {FILTERS.map((f) => (
-                        <button
-                            key={f.id}
-                            type="button"
-                            className={filter === f.id ? 'active' : ''}
-                            onClick={() => setFilter(f.id)}
-                            disabled={!!link.replacing}
-                        >
-                            {f.label}
-                        </button>
-                    ))}
+                <div className="ppm-group">
+                    <span className="ppm-group-label">Show</span>
+                    <div className="ppm-kind-toggle">
+                        {FILTERS.map((f) => (
+                            <button
+                                key={f.id}
+                                type="button"
+                                className={filter === f.id ? 'active' : ''}
+                                onClick={() => setFilter(f.id)}
+                                disabled={!!link.replacing}
+                            >
+                                {f.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
                 <span
                     className="ppm-axis-hint"

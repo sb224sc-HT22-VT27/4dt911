@@ -12,6 +12,7 @@ export const ENDPOINTS = {
     constructorStats: `${REAL_API}/stats/constructors`,
     teammates: `${REAL_API}/stats/teammates`,
     evaluateTeam: `${REAL_API}/teams/evaluate`,
+    teamUpgrades: `${REAL_API}/teams/upgrades`,
     optimize: `${REAL_API}/optimize`,
     status: `${REAL_API}/status`,
 };

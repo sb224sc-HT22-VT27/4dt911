@@ -58,25 +58,48 @@
     flex-wrap: wrap;
 }
 
+/* Labelled toggle groups (Points / Show), large enough to notice */
+.ppm-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ppm-group-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
 .ppm-kind-toggle {
     display: inline-flex;
     gap: 3px;
+    background: var(--panel-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 3px;
 }
 
 .ppm-kind-toggle button {
-    border: 1px solid var(--border);
+    border: none;
     background: none;
     color: var(--muted);
-    font-size: 0.74rem;
+    font-size: 0.82rem;
     font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
+    padding: 5px 12px;
+    border-radius: 7px;
     cursor: pointer;
 }
 
+.ppm-kind-toggle button:hover:not(:disabled) {
+    color: var(--text);
+}
+
 .ppm-kind-toggle button.active {
-    border-color: var(--accent);
-    color: var(--accent);
+    background: var(--accent);
+    color: #071116;
 }
 
 .ppm-axis-hint {

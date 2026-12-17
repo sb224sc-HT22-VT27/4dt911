@@ -14,6 +14,7 @@ import type {
     TeammateStats,
     TeamEvaluation,
     TransferSettings,
+    Upgrade,
 } from '../types/f1';
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -74,9 +75,25 @@ export const evaluateTeam = (
 
 export const fetchTeammates = () => getJson<TeammateStats[]>(ENDPOINTS.teammates);
 
-// Pass transfer settings to get the best transfers from the current team instead of a whole new team
-export const optimizeTeam = (budget: number, rounds: string[], params: Params, transfers?: TransferSettings) =>
-    postJson<OptimizeResult>(ENDPOINTS.optimize, { budget, ...paramsBody(rounds, params), ...transfers });
+// Pass transfer settings to get the best transfers from the current team instead of a whole new team.
+// Locked players are always kept in the result.
+export const optimizeTeam = (
+    budget: number,
+    rounds: string[],
+    params: Params,
+    locked: string[],
+    transfers?: TransferSettings
+) => postJson<OptimizeResult>(ENDPOINTS.optimize, { budget, locked, ...paramsBody(rounds, params), ...transfers });
+
+// Single swaps that add points and fit the budget, best first
+export const fetchUpgrades = (
+    drivers: string[],
+    constructors: string[],
+    drs: string | null,
+    budget: number,
+    rounds: string[],
+    params: Params
+) => postJson<Upgrade[]>(ENDPOINTS.teamUpgrades, { drivers, constructors, drs, budget, ...paramsBody(rounds, params) });
 
 // Joins roster, predictions and stats by player id. Players without a prediction aren't selectable.
 export function toCards(

@@ -3,7 +3,7 @@ import React from 'react';
 import { cssVar } from '../../theme/palettes';
 import { HexChart } from '../Charts/HexChart';
 import { TeamBadge } from '../TeamPanel/TeamBadge';
-import { type CardItem, type Ratings } from '../../types/f1';
+import { RATING_SCALE, type CardItem, type Ratings } from '../../types/f1';
 import './F1Card.css';
 
 interface DriverInfoPanelProps {
@@ -107,7 +107,10 @@ export const DriverInfoPanel: React.FC<DriverInfoPanelProps> = ({ item, gridRati
 
             {item.ratings && (
                 <section className="info-hex">
-                    <span className="info-label">Ratings vs grid average</span>
+                    <span className="info-label" title={`${RATING_SCALE} Hover a rating name to see what it measures.`}>
+                        Ratings vs grid average <i className="info-dot">?</i>
+                    </span>
+                    <span className="info-hint">0–100 vs the grid · Form = last 5 races</span>
                     <HexChart
                         series={[
                             { label: item.name, color: cssVar('compare-a'), values: item.ratings },

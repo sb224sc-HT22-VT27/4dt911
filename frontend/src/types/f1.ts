@@ -29,7 +29,6 @@ export interface Constructor {
 }
 
 export type Risk = 'floor' | 'expected' | 'ceiling';
-export type OptimizerMode = 'best' | 'transfers';
 export type Horizon = 1 | 3;
 
 export interface SavedTeam {
@@ -146,6 +145,21 @@ export interface TransferSettings {
     maxTransfers?: number;
 }
 
+// POST /teams/upgrades: one swap that adds points and fits the budget
+export interface Upgrade {
+    kind: ItemKind;
+    out: string;
+    in: string;
+    gain: number;
+    priceChange: number;
+}
+
+// An earlier version of the team, kept while the page is open
+export interface TeamVersion {
+    team: SavedTeam;
+    label: string;
+}
+
 // The two plans shown in the transfers popup for a given number of free transfers
 export interface TransferPlans {
     free: number;
@@ -214,6 +228,23 @@ export const RATING_LABELS: Record<keyof Ratings, string> = {
     reliability: 'Reliability',
     overtaking: 'Overtaking',
     trackFit: 'Track fit',
+};
+
+// Short explanations shown as tooltips wherever a rating appears
+export const RATING_HELP: Record<keyof Ratings, string> = {
+    quali: 'Average qualifying position this season',
+    race: 'Average finishing position this season',
+    form: 'Average finish in the last 5 races (recent results, not the whole season)',
+    reliability: 'How rarely the car retires (few DNFs = high)',
+    overtaking: 'Average places gained from the grid to the finish',
+    trackFit: "How much better than usual they finish on this race's track type (50 = no difference)",
+};
+export const RATING_SCALE = 'Ratings go from 0 to 100 compared with the rest of the grid, 100 = best.';
+
+export const RISK_HELP: Record<Risk, string> = {
+    floor: 'Floor (P10): a bad weekend, 9 out of 10 results are better. The safe choice.',
+    expected: 'Middle (P50): the most likely result.',
+    ceiling: 'Ceiling (P90): a great weekend, only 1 in 10 results is better. The risky choice.',
 };
 
 export const pointsFor = (item: CardItem, risk: Risk): number =>

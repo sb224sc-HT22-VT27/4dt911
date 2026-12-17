@@ -523,7 +523,7 @@
 
 .setting-slider {
     display: grid;
-    grid-template-columns: 82px 1fr 34px;
+    grid-template-columns: 96px 1fr 34px;
     align-items: center;
     gap: 8px;
 }
@@ -545,16 +545,6 @@
     display: grid;
     grid-template-columns: 2fr 3fr;
     gap: 6px;
-}
-
-/* Optimizer (in the settings box): mode toggle and button on one row */
-.settings-optimizer {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 6px;
-    border-top: 1px solid var(--border);
-    padding-top: 8px;
 }
 
 .optimize-btn {
@@ -785,4 +775,170 @@
 [data-color-mode='tritanopia'] .drs-btn:hover,
 [data-color-mode='monochrome'] .drs-btn:hover {
     color: var(--text);
+}
+
+/* Small "?" next to labels that explain themselves on hover */
+.info-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 12px;
+    height: 12px;
+    margin-left: 2px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    font-size: 0.55rem;
+    font-style: normal;
+    font-weight: 800;
+    color: var(--muted);
+    vertical-align: 1px;
+    cursor: help;
+}
+
+/* What the hovered setting does (or the chosen risk), always two lines tall so nothing jumps */
+.setting-hint {
+    margin: 0;
+    min-height: 2.6em;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    color: var(--muted);
+    border-left: 2px solid var(--accent);
+    padding-left: 8px;
+}
+
+/* Affordable upgrades in Team info */
+.upgrades {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.upgrades-title {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+}
+
+.upgrades-empty {
+    font-size: 0.74rem;
+    color: var(--dim);
+}
+
+.upgrades ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.upgrades li button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 0.76rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.upgrades li button:hover {
+    border-color: var(--c-positive);
+}
+
+.upgrade-names {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.upgrade-price {
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* Upgrade chips in the replace bar */
+.replace-upgrades {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.upgrade-chip {
+    border: 1px solid var(--border-strong);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.upgrade-chip b {
+    color: var(--c-positive);
+}
+
+.upgrade-chip:hover,
+.upgrade-chip.active {
+    border-color: var(--c-replace);
+}
+
+/* Comparison: key stats by default, the rest behind a button */
+.compare-more {
+    border: 1px solid var(--border-strong);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.compare-more:hover {
+    border-color: var(--accent);
+}
+
+.compare-label.has-hint {
+    cursor: help;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
+
+.compare-grid.all {
+    max-height: 18rem;
+    overflow-y: auto;
+    align-content: start;
+    padding-right: 6px;
+}
+
+.compare-grid .compare-note {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.saved-select.history {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+/* Short screens: only the best upgrade */
+@media (max-height: 820px) and (min-width: 1101px) {
+    .upgrades li:nth-child(n + 2) {
+        display: none;
+    }
 }
