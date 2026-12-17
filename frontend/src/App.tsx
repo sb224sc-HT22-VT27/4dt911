@@ -431,7 +431,7 @@ function App() {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
     const version = { team: { drivers: driverIds, constructors: constructorIds, drs: drsId }, label: `${time} ${reason}` };
     setHistory((prev) =>
-      prev[0] && JSON.stringify(prev[0].team) === JSON.stringify(version.team) ? prev : [version, ...prev].slice(0, 8)
+      prev[0] && JSON.stringify(prev[0].team) === JSON.stringify(version.team) ? prev : [version, ...prev].slice(0, 20)
     );
   };
 

@@ -920,8 +920,6 @@
 }
 
 .compare-grid.all {
-    max-height: 18rem;
-    overflow-y: auto;
     align-content: start;
     padding-right: 6px;
 }

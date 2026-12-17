@@ -37,7 +37,7 @@ export const TeamSummary: React.FC<TeamSummaryProps> = ({
     const byId = new Map(team.map((i) => [i.id, i]));
     const drsDriver = evaluation?.drs ? byId.get(evaluation.drs) : undefined;
     // The best few upgrades, one per incoming player so the list shows different options
-    const shownUpgrades = upgrades.filter((u, i) => upgrades.findIndex((x) => x.in === u.in) === i).slice(0, 3);
+    const shownUpgrades = upgrades.filter((u, i) => upgrades.findIndex((x) => x.in === u.in) === i).slice(0, 2);
 
     return (
         <div className="side-panel">
